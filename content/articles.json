@@ -681,5 +681,20 @@
     "minutes": 6,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 49,
+    "slug": "fast-coding-still-needs-a-contract-test-before-you-trust",
+    "title": "Fast Coding Still Needs a Contract: Test Before You Trust",
+    "titleAr": "سرعة كتابة الكود تحتاج اتفاقًا واضحًا: اختبر قبل الاعتماد",
+    "canonical": "https://karimelgezawy.hashnode.dev/fast-coding-still-needs-a-contract-test-before-you-trust",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7521647144043462656/",
+    "category": "development",
+    "cover": "assets/covers/code-contract-2026-11-30.png",
+    "excerpt": "حوّل متطلبات دالة صغيرة إلى اختبارات دقيقة للصيغة والنطاق وحالات الحافة.",
+    "excerptEn": "Turn a small function contract into exact parsing, boundary tests and review evidence.",
+    "minutes": 6,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]

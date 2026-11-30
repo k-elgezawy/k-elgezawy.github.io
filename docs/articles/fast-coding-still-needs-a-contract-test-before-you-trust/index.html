@@ -1,0 +1,229 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="سرعة كتابة الكود تحتاج اتفاقًا واضحًا: اختبر قبل الاعتماد | كريم الجيزاوي" data-title-en="Fast Coding Still Needs a Contract: Test Before You Trust | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>سرعة كتابة الكود تحتاج اتفاقًا واضحًا: اختبر قبل الاعتماد | كريم الجيزاوي</title><meta name="description" content="حوّل متطلبات دالة صغيرة إلى اختبارات دقيقة للصيغة والنطاق وحالات الحافة."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="سرعة كتابة الكود تحتاج اتفاقًا واضحًا: اختبر قبل الاعتماد | كريم الجيزاوي"><meta property="og:description" content="حوّل متطلبات دالة صغيرة إلى اختبارات دقيقة للصيغة والنطاق وحالات الحافة."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/code-contract-2026-11-30.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/fast-coding-still-needs-a-contract-test-before-you-trust"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/fast-coding-still-needs-a-contract-test-before-you-trust"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Fast Coding Still Needs a Contract: Test Before You Trust", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/fast-coding-still-needs-a-contract-test-before-you-trust", "image": "https://k-elgezawy.github.io/assets/covers/code-contract-2026-11-30.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="سرعة كتابة الكود تحتاج اتفاقًا واضحًا: اختبر قبل الاعتماد" data-en="Fast Coding Still Needs a Contract: Test Before You Trust">سرعة كتابة الكود تحتاج اتفاقًا واضحًا: اختبر قبل الاعتماد</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="6 دقائق قراءة" data-en="6 min read">6 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/code-contract-2026-11-30.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/fast-coding-still-needs-a-contract-test-before-you-trust" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>A helper that looks sensible can still accept the wrong inputs, round a value unexpectedly, or work only for the example in its prompt. Faster implementation makes a small, explicit contract more valuable: it gives the developer something concrete to inspect and challenge.</p>
+
+<p>In my <a href="https://www.linkedin.com/feed/update/urn:li:activity:7521647144043462656/">original LinkedIn post</a>, I argued that being able to produce code quickly does not replace understanding what it does and how it affects the system. This article turns that principle into a small review exercise. The implementation and tests below use synthetic inputs; they do not access an application or database.</p>
+
+<h2>Start with decisions, before the function</h2>
+
+<p>Suppose an API accepts an amount as text and needs an integer count of minor units. This example deliberately supports a fixed scale of two decimal places. <code>"12.30"</code> becomes <code>1230</code>; <code>"0.1"</code> becomes <code>10</code>.</p>
+
+<p>Define the behavior before reading any implementation:</p>
+
+<ul>
+<li>Input must be a string containing ASCII digits, with an optional dot and one or two fractional digits.</li>
+<li>Zero is allowed. Negative values, signs, leading zeros such as <code>"01"</code>, whitespace, separators, currency labels and exponent notation are rejected.</li>
+<li>Reject missing whole digits (<code>".5"</code>) and an empty fraction (<code>"1."</code>). These are product decisions, not universal number rules.</li>
+<li>Reject input longer than 32 characters before numeric conversion.</li>
+<li>Return a nonnegative JavaScript safe integer, or throw. Do not silently round an amount or repair its format.</li>
+</ul>
+
+<p>There are two different questions here: is the representation allowed, and is the resulting value in range? A valid decimal string can still exceed the output type's capacity.</p>
+
+<h2>Why a plausible one-liner is insufficient</h2>
+
+<p><code>Math.round(parseFloat(value) * 100)</code> does not implement that contract. <code>parseFloat("12USD")</code> accepts a numeric prefix. It also accepts exponent notation and ignores leading whitespace. That is documented parsing behavior, but our API needs a stricter grammar. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseFloat">MDN documents these parsing rules</a>.</p>
+
+<p>Checking only <code>Number.isFinite</code> would still allow fractions and values outside the safe integer range. A safe integer has a precise representability constraint, with a maximum of <code>9007199254740991</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger">MDN explains the safe integer range</a>.</p>
+
+<p>For this narrow parser, keep the whole and fractional parts as text until the exact integer calculation. Convert to <code>Number</code> only after checking the range.</p>
+
+<h2>A complete implementation to review</h2>
+
+<pre><code>function parseAmountToMinorUnits(value) {
+  if (typeof value !== "string") {
+    throw new TypeError("Amount must be a string");
+  }
+  if (value.length === 0 || value.length &gt; 32) {
+    throw new RangeError("Amount length is out of range");
+  }
+  const parts = /^(0|[1-9][0-9]*)(?:\.([0-9]{1,2}))?$/.exec(value);
+  if (!parts || parts[0] !== value) {
+    throw new SyntaxError("Invalid amount format");
+  }
+  const fraction = (parts[2] || "").padEnd(2, "0");
+  const minor = BigInt(parts[1]) * 100n + BigInt(fraction);
+  if (minor &gt; BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new RangeError("Amount exceeds the safe integer range");
+  }
+  return Number(minor);
+}
+</code></pre>
+
+<p><code>padEnd</code> converts an absent fraction to <code>"00"</code> and <code>"3"</code> to <code>"30"</code>. The calculation uses integer <code>BigInt</code> arithmetic; no decimal floating-point multiplication is needed. The final conversion is bounded by <code>Number.MAX_SAFE_INTEGER</code>. MDN documents both BigInt arithmetic and the need to consider precision when converting between numeric types. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">BigInt reference</a>.</p>
+
+<p>The full-match check is intentional: the accepted representation must be the entire original input. There is no <code>trim</code>, locale conversion or fallback to zero hidden in this function. If a user interface should accept localized input, make normalization a separate, specified step and validate its output with the same server-side rules.</p>
+
+<h2>Make the contract executable</h2>
+
+<p>Save the function and the following block in one file named <code>amount-contract.cjs</code>, then run <code>node amount-contract.cjs</code>. The assertion API is built into Node.js; no package installation is needed. <a href="https://nodejs.org/api/assert.html">Node.js strict assertion documentation</a>.</p>
+
+<pre><code>const assert = require("node:assert/strict");
+const accepted = [
+  ["0", 0], ["0.1", 10], ["12", 1200], ["12.30", 1230],
+  ["90071992547409.91", Number.MAX_SAFE_INTEGER]
+];
+for (const [input, expected] of accepted) {
+  assert.equal(parseAmountToMinorUnits(input), expected);
+}
+const rejected = [
+  "", " 12", "12 ", "12\n", "01", ".5", "1.", "1.234",
+  "-1", "+1", "1e2", "12USD", "1,000.00", "١٢.٣٠",
+  "Infinity", "90071992547409.92", "9".repeat(33), 12, null
+];
+for (const input of rejected) {
+  assert.throws(() =&gt; parseAmountToMinorUnits(input));
+}
+for (let minor = 0; minor &lt;= 10000; minor++) {
+  const text = `${Math.floor(minor / 100)}.${String(minor % 100).padStart(2, "0")}`;
+  assert.equal(parseAmountToMinorUnits(text), minor);
+}
+assert.equal(parseAmountToMinorUnits("0.10") + parseAmountToMinorUnits("0.20"), 30);
+console.log("5 accepted, 19 rejected, 10001 round trips, 1 sum: passed");
+</code></pre>
+
+<p>The expected output is <code>5 accepted, 19 rejected, 10001 round trips, 1 sum: passed</code>. These assertions were run locally for this article. That verifies this isolated example, not its integration into a payment system or an Oracle APEX application.</p>
+
+<p>The round-trip loop creates decimal representations from known integer values, then asks the parser to recover those values. It covers every minor-unit value from zero through 10,000. This is a useful additional invariant, not an exhaustive proof over all possible strings.</p>
+
+<p>Notice the adjacent upper-bound pair: <code>"90071992547409.91"</code> succeeds and <code>"90071992547409.92"</code> fails. Testing a boundary and its immediate neighbor is more informative than testing only a very large, obviously invalid value. The rejection list also includes a trailing newline, non-ASCII digits and a numeric input, so the declared grammar and type cannot quietly broaden.</p>
+
+<h2>Challenge the tests as well as the code</h2>
+
+<p>A passing suite is weak evidence if its expectations simply copy the implementation. Here, the outputs come from the contract: two decimal places, exact integer units, explicit rejected representations and an independently specified upper bound.</p>
+
+<p>During review, temporarily replace the parser with <code>Math.round(parseFloat(value) * 100)</code>: the rejection cases should fail. Then restore the parser and remove its range check: the upper-bound neighbor should stop throwing. If a deliberate defect passes, strengthen the relevant assertion. Do this in an isolated exercise, never against production data.</p>
+
+<p>Error classes are part of the example, but the rejection tests above check only that an exception occurs. If callers depend on a particular error class, add assertions for that class and define how errors become API responses. Do not return raw internal exception messages to end users by accident.</p>
+
+<h2>Where this approach stops</h2>
+
+<p>The fixed two-decimal scale is not suitable for every currency, quantity, tax or exchange-rate calculation. Rounding, negative adjustments, currency identity and permitted business limits need separate contracts. A technical safe-integer limit is not a sensible invoice limit by itself.</p>
+
+<p>Even two individually valid values can overflow when added together. Validate later arithmetic too, or retain BigInt throughout a suitable domain model. A decimal arithmetic library or a database decimal type may be a better choice for variable scale and rounding requirements. This helper is not a complete accounting model.</p>
+
+<p>Browser-side validation helps feedback; the trusted server must enforce the rules again. Input-size limits also belong at request boundaries, since this function's length check occurs only after a string has already been received.</p>
+
+<p>The practical review question is simple: can you explain each accepted form, each rejected form, the numeric range and the evidence that supports them? If you can, speed has improved the workflow without removing your control over it.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseFloat">MDN: parseFloat</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger">MDN: Number.isSafeInteger</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">MDN: BigInt</a></li>
+<li><a href="https://nodejs.org/api/assert.html">Node.js: strict assertions</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد تبدو دالة صغيرة منطقية، لكنها تقبل مدخلًا خاطئًا أو تقرّب قيمة دون قصد أو تعمل فقط مع المثال الذي طُلب منها. كلما زادت سرعة التنفيذ، زادت قيمة الاتفاق الواضح على السلوك: فهو يمنح المطور شيئًا محددًا يراجعه ويختبره.</p>
+
+<p>في <a href="https://www.linkedin.com/feed/update/urn:li:activity:7521647144043462656/">بوستي الأصلي على LinkedIn</a> تحدثت عن أن سرعة إنتاج الكود لا تغني عن فهم ما يفعله وتأثيره على النظام. هذا المقال يحوّل الفكرة إلى تمرين مراجعة صغير. التنفيذ والاختبارات يستخدمان مدخلات افتراضية، ولا يتصلان بتطبيق أو قاعدة بيانات.</p>
+
+<h2>ابدأ بالقرارات قبل الدالة</h2>
+
+<p>افترض أن API تستقبل مبلغًا كنص، وتحتاج عددًا صحيحًا يمثل الوحدات الصغرى. المثال يدعم عمدًا منزلتين عشريتين ثابتتين: تتحول <code>"12.30"</code> إلى <code>1230</code>، وتتحول <code>"0.1"</code> إلى <code>10</code>.</p>
+
+<p>حدد السلوك قبل قراءة أي تنفيذ:</p>
+
+<ul>
+<li>المدخل نص بأرقام ASCII، مع نقطة اختيارية يتبعها رقم أو رقمان للجزء الكسري.</li>
+<li>الصفر مقبول. القيم السالبة والإشارات والأصفار في البداية مثل <code>"01"</code> والمسافات والفواصل وأسماء العملات والصيغة الأسية مرفوضة.</li>
+<li>نرفض غياب الجزء الصحيح مثل <code>".5"</code> والجزء الكسري الفارغ مثل <code>"1."</code>. هذه قرارات للمنتج، وليست قواعد عامة لكل الأرقام.</li>
+<li>نرفض النص الأطول من 32 حرفًا قبل التحويل العددي.</li>
+<li>النتيجة عدد صحيح آمن وغير سالب من نوع JavaScript Number، أو استثناء. لا تقريب صامت ولا إصلاح خفي لتنسيق المدخل.</li>
+</ul>
+
+<p>هنا سؤالان مختلفان: هل صيغة المدخل مسموحة؟ وهل قيمته بعد التحويل داخل النطاق؟ يمكن لنص عشري صحيح الصيغة أن يتجاوز سعة نوع النتيجة.</p>
+
+<h2>لماذا لا يكفي سطر يبدو مقنعًا؟</h2>
+
+<p>التعبير <code>Math.round(parseFloat(value) * 100)</code> لا يحقق هذا الاتفاق. الدالة <code>parseFloat("12USD")</code> تقبل البداية الرقمية، كما تقبل الصيغة الأسية وتتجاهل المسافات في البداية. هذا سلوك موثق للتحليل العددي، لكن API في المثال تحتاج قواعد أشد. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseFloat">توثيق MDN لقواعد parseFloat</a>.</p>
+
+<p>كذلك لا يكفي فحص <code>Number.isFinite</code> وحده؛ فهو لا يمنع الكسور ولا القيم خارج نطاق الأعداد الصحيحة الآمنة. للأعداد الآمنة شرط دقيق لإمكانية التمثيل، وأقصى قيمة هي <code>9007199254740991</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger">شرح MDN لنطاق الأعداد الصحيحة الآمنة</a>.</p>
+
+<p>في هذا المحلل المحدود، احتفظ بالجزأين الصحيح والكسري كنص حتى الحساب الصحيح الدقيق، ولا تحوّل النتيجة إلى Number إلا بعد فحص النطاق.</p>
+
+<h2>تنفيذ كامل للمراجعة</h2>
+
+<pre><code>function parseAmountToMinorUnits(value) {
+  if (typeof value !== "string") {
+    throw new TypeError("Amount must be a string");
+  }
+  if (value.length === 0 || value.length &gt; 32) {
+    throw new RangeError("Amount length is out of range");
+  }
+  const parts = /^(0|[1-9][0-9]*)(?:\.([0-9]{1,2}))?$/.exec(value);
+  if (!parts || parts[0] !== value) {
+    throw new SyntaxError("Invalid amount format");
+  }
+  const fraction = (parts[2] || "").padEnd(2, "0");
+  const minor = BigInt(parts[1]) * 100n + BigInt(fraction);
+  if (minor &gt; BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new RangeError("Amount exceeds the safe integer range");
+  }
+  return Number(minor);
+}
+</code></pre>
+
+<p>تحوّل <code>padEnd</code> الجزء الكسري الغائب إلى <code>"00"</code>، وتحول <code>"3"</code> إلى <code>"30"</code>. الحساب يستخدم أعداد BigInt الصحيحة، دون ضرب كسور عشرية بفاصلة عائمة. والتحويل النهائي محكوم بـ<code>Number.MAX_SAFE_INTEGER</code>. توثق MDN حسابات BigInt وضرورة الانتباه للدقة عند التحويل بين الأنواع العددية. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">مرجع BigInt</a>.</p>
+
+<p>فحص التطابق الكامل مقصود: الصيغة المقبولة يجب أن تمثل النص الأصلي كله. لا يوجد trim أو تحويل محلي للأرقام أو بديل خفي يعيد الصفر. إذا كانت واجهة المستخدم ستقبل إدخالًا محليًا، اجعل التطبيع خطوة منفصلة محددة السلوك، وافحص ناتجها بنفس قواعد السيرفر.</p>
+
+<h2>حوّل الاتفاق إلى اختبارات قابلة للتنفيذ</h2>
+
+<p>احفظ الدالة والكود التالي في ملف واحد اسمه <code>amount-contract.cjs</code>، ثم نفذ <code>node amount-contract.cjs</code>. مكتبة التأكيدات مدمجة في Node.js ولا تحتاج تثبيت حزمة. <a href="https://nodejs.org/api/assert.html">توثيق التأكيدات الصارمة في Node.js</a>.</p>
+
+<pre><code>const assert = require("node:assert/strict");
+const accepted = [
+  ["0", 0], ["0.1", 10], ["12", 1200], ["12.30", 1230],
+  ["90071992547409.91", Number.MAX_SAFE_INTEGER]
+];
+for (const [input, expected] of accepted) {
+  assert.equal(parseAmountToMinorUnits(input), expected);
+}
+const rejected = [
+  "", " 12", "12 ", "12\n", "01", ".5", "1.", "1.234",
+  "-1", "+1", "1e2", "12USD", "1,000.00", "١٢.٣٠",
+  "Infinity", "90071992547409.92", "9".repeat(33), 12, null
+];
+for (const input of rejected) {
+  assert.throws(() =&gt; parseAmountToMinorUnits(input));
+}
+for (let minor = 0; minor &lt;= 10000; minor++) {
+  const text = `${Math.floor(minor / 100)}.${String(minor % 100).padStart(2, "0")}`;
+  assert.equal(parseAmountToMinorUnits(text), minor);
+}
+assert.equal(parseAmountToMinorUnits("0.10") + parseAmountToMinorUnits("0.20"), 30);
+console.log("5 accepted, 19 rejected, 10001 round trips, 1 sum: passed");
+</code></pre>
+
+<p>الخرج المتوقع هو <code>5 accepted, 19 rejected, 10001 round trips, 1 sum: passed</code>. شُغّلت هذه التأكيدات محليًا لهذا المقال. ذلك يتحقق من المثال المعزول، ولا يثبت تكامله مع نظام دفع أو تطبيق Oracle APEX.</p>
+
+<p>حلقة الاختبار تنشئ نصوصًا عشرية من أعداد صحيحة معروفة، ثم تطلب من المحلل استرجاع الأعداد نفسها. وهي تغطي كل قيمة للوحدات الصغرى من صفر إلى 10,000. هذا شرط ثبات إضافي مفيد، وليس برهانًا شاملًا على جميع النصوص الممكنة.</p>
+
+<p>لاحظ القيمتين المتجاورتين عند الحد الأعلى: تنجح <code>"90071992547409.91"</code> وتفشل <code>"90071992547409.92"</code>. اختبار الحد وجاره المباشر يفيد أكثر من اختبار قيمة ضخمة واضحة الرفض فقط. قائمة الرفض تتضمن كذلك نهاية سطر وأرقامًا غير ASCII ومدخلًا عدديًا، حتى لا تتسع قواعد الصيغة والنوع دون قصد.</p>
+
+<h2>راجع الاختبارات نفسها أيضًا</h2>
+
+<p>نجاح الاختبارات دليل ضعيف إذا كانت نتائجها المتوقعة مجرد نسخة من طريقة التنفيذ. هنا النتائج مشتقة من الاتفاق: منزلتان عشريتان ووحدات صحيحة دقيقة وصيغ مرفوضة صراحة وحد أعلى محدد بصورة مستقلة.</p>
+
+<p>أثناء المراجعة، استبدل المحلل مؤقتًا بالتعبير <code>Math.round(parseFloat(value) * 100)</code>؛ ينبغي أن تفشل اختبارات الرفض. ثم أعد التنفيذ الأصلي واحذف فحص النطاق؛ ينبغي أن تكشف حالة الجار الأعلى غياب الاستثناء. إذا مر خطأ متعمد، قوّ التأكيد الخاص به. نفذ ذلك في تمرين معزول، ولا تستخدم بيانات الإنتاج.</p>
+
+<p>أنواع الاستثناءات جزء من المثال، لكن اختبارات الرفض هنا تتحقق فقط من وقوع استثناء. إذا كان المستدعي يعتمد على نوع محدد، أضف تأكيدات لهذا النوع وحدد كيفية تحويل الأخطاء إلى استجابات API. لا تعرض رسائل الاستثناءات الداخلية للمستخدمين دون قصد.</p>
+
+<h2>حدود هذا الأسلوب</h2>
+
+<p>المنزلتان العشريتان الثابتتان لا تناسبان كل عملة أو كمية أو ضريبة أو حساب لسعر الصرف. التقريب والتسويات السالبة وهوية العملة وحدود العمل المسموحة تحتاج اتفاقات منفصلة. الحد التقني للعدد الصحيح الآمن ليس وحده حدًا مناسبًا لقيمة الفاتورة.</p>
+
+<p>حتى قيمتان مقبولتان منفردتان قد يتجاوز مجموعهما النطاق. افحص العمليات التالية أيضًا، أو احتفظ بـBigInt في نموذج مجال مناسب. وقد تكون مكتبة حساب عشري أو نوع عشري في قاعدة البيانات أنسب عند اختلاف الدقة وقواعد التقريب. هذه الدالة ليست نموذجًا محاسبيًا متكاملًا.</p>
+
+<p>فحص المتصفح يحسن تجربة الإدخال، وعلى السيرفر الموثوق تطبيق القواعد مرة أخرى. وحدود حجم المدخل ضرورية كذلك عند استقبال الطلب، لأن فحص طول النص داخل هذه الدالة يحدث بعد استقباله بالفعل.</p>
+
+<p>سؤال المراجعة العملي واضح: هل تستطيع تفسير كل صيغة مقبولة ومرفوضة ونطاق الأعداد والدليل على صحتها؟ عندما تستطيع، تكون السرعة قد حسنت سير العمل مع بقاء فهمك وتحكمك فيه.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseFloat">MDN: parseFloat</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger">MDN: Number.isSafeInteger</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">MDN: BigInt</a></li>
+<li><a href="https://nodejs.org/api/assert.html">Node.js: strict assertions</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/fast-coding-still-needs-a-contract-test-before-you-trust" target="_blank" rel="noopener noreferrer">Fast Coding Still Needs a Contract: Test Before You Trust</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7521647144043462656/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>
