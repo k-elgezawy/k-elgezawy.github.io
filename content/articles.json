@@ -696,5 +696,20 @@
     "minutes": 6,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 50,
+    "slug": "move-apexlang-translations-as-a-reviewed-release-package",
+    "title": "Move APEXlang Translations as a Reviewed Release Package",
+    "titleAr": "انقل ترجمات APEXlang ضمن حزمة إصدار مُراجَعة",
+    "canonical": "https://karimelgezawy.hashnode.dev/move-apexlang-translations-as-a-reviewed-release-package",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7533394467475877888/",
+    "category": "development",
+    "cover": "assets/covers/translation-package-2026-12-01.png",
+    "excerpt": "افحص ملفات مستودع الترجمة وحزمة النقل، ثم اختبر اللغة في الوجهة بدل الاكتفاء بنجاح الاستيراد.",
+    "excerptEn": "Inspect translation artifacts, preserve the package, and verify language behavior after migration.",
+    "minutes": 6,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]

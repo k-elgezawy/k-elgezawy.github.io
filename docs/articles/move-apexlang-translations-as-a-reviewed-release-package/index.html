@@ -1,0 +1,199 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="انقل ترجمات APEXlang ضمن حزمة إصدار مُراجَعة | كريم الجيزاوي" data-title-en="Move APEXlang Translations as a Reviewed Release Package | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>انقل ترجمات APEXlang ضمن حزمة إصدار مُراجَعة | كريم الجيزاوي</title><meta name="description" content="افحص ملفات مستودع الترجمة وحزمة النقل، ثم اختبر اللغة في الوجهة بدل الاكتفاء بنجاح الاستيراد."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="انقل ترجمات APEXlang ضمن حزمة إصدار مُراجَعة | كريم الجيزاوي"><meta property="og:description" content="افحص ملفات مستودع الترجمة وحزمة النقل، ثم اختبر اللغة في الوجهة بدل الاكتفاء بنجاح الاستيراد."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/translation-package-2026-12-01.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/move-apexlang-translations-as-a-reviewed-release-package"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/move-apexlang-translations-as-a-reviewed-release-package"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Move APEXlang Translations as a Reviewed Release Package", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/move-apexlang-translations-as-a-reviewed-release-package", "image": "https://k-elgezawy.github.io/assets/covers/translation-package-2026-12-01.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="انقل ترجمات APEXlang ضمن حزمة إصدار مُراجَعة" data-en="Move APEXlang Translations as a Reviewed Release Package">انقل ترجمات APEXlang ضمن حزمة إصدار مُراجَعة</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="6 دقائق قراءة" data-en="6 min read">6 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/translation-package-2026-12-01.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/move-apexlang-translations-as-a-reviewed-release-package" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>An application can arrive in a test environment with its pages intact and still disappoint the first Arabic-speaking user. The release may contain the application definition but omit the translation repository, or carry translations that no longer match the reviewed labels.</p>
+
+<p>My <a href="https://www.linkedin.com/feed/update/urn:li:activity:7533394467475877888/">original LinkedIn post</a> highlights translation-aware APEXlang exports. The practical question is how to turn that option into release evidence: what should travel together, what can a file check establish, and what still needs a runtime test?</p>
+
+<h2>Identify the translation method first</h2>
+
+<p>This guide concerns <strong>Application-Based</strong> translations. APEX also supports a Text-Message Based method; the language selection and rendering paths differ. Confirm the application's Globalization configuration before applying a migration recipe. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/understanding-application-translation-and-globalization-support.html">Oracle's translation overview</a>.</p>
+
+<p>Do not treat the presence of two language labels in a menu as proof that the application uses the method discussed here. Record the primary language, each intended target language, and the translation method alongside the release.</p>
+
+<h2>What changed in APEX 26.2</h2>
+
+<p>Oracle documents that the APEX 26.1 restriction on APEXlang exports for Application-Based translations is removed in 26.2. The repository is exported as <code>generated-artifacts/translations.sql</code>; the importer reads it automatically. Oracle explicitly says not to modify files in that generated folder manually. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/changed-behavior.html">26.2 changed behavior</a>.</p>
+
+<p>That means the generated SQL belongs to the release package. Avoid cherry-picking only the readable <code>.apx</code> files and assuming that every required part survived. Edit translations through the supported application workflow, then export again.</p>
+
+<p>Oracle also describes language mapping in <code>application.apx</code> and translation/component association for both a new installation and replacement import. The App Builder route is Export → APEXlang → Custom Export, with Translation enabled. SQLcl support requires version 26.3; the SQL Developer extension route requires 26.3.0. <a href="https://blogs.oracle.com/apex/oracle-apex-26-2-additional-platform-enhancements">Oracle's platform enhancement guide</a>.</p>
+
+<h2>A concrete release example</h2>
+
+<p>Use a disposable development application, illustrated here as application <code>12345</code>, with English as its primary language and reviewed Arabic translations. Suppose a page contains the title “Release review” and a button “Approve”, translated as “مراجعة الإصدار” and “اعتماد”. These labels are synthetic acceptance data.</p>
+
+<p>Finish the supported translation preparation and review before export. Including the repository moves its current contents; it does not write missing Arabic text for you.</p>
+
+<p>In SQLcl 26.3, after selecting the authorized development connection, the documented export form becomes:</p>
+
+<pre><code>apex export -applicationid 12345 -exptype APEXLANG -expTranslations -dir "C:/apex-exports"
+</code></pre>
+
+<p>The application ID and directory are examples. This command was not run against an Oracle instance for this article. Check the actual generated application directory; do not assume it is named after the numeric ID. Keep the complete package for the subsequent controlled import.</p>
+
+<p>Choose export settings deliberately. Oracle distinguishes Standard, Runtime, Full and Custom exports; Full can include environment-specific runtime data and is not recommended for source control. “Complete application” and the export type named “Full” are different choices. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/exporting-an-application.html">Application export documentation</a>.</p>
+
+<h2>Inspect two artifacts without executing them</h2>
+
+<p>Save the following as <code>inspect_translation_export.py</code>. It uses Python 3.9 or later and reads two expected artifacts. It does not parse APEXlang, interpret SQL, import anything, or establish that a translation is complete.</p>
+
+<pre><code>from pathlib import Path
+import hashlib
+import json
+import sys
+
+root = Path(sys.argv[1]).resolve(strict=True)
+if not root.is_dir():
+    raise SystemExit("Choose an extracted application directory")
+
+expected = [root / "application.apx",
+            root / "generated-artifacts" / "translations.sql"]
+manifest = []
+for path in expected:
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(root):
+        raise SystemExit("Artifact resolves outside the export directory")
+    if not resolved.is_file():
+        raise SystemExit("Expected an artifact file")
+    data = resolved.read_bytes()
+    if not data:
+        raise SystemExit("Required artifact is empty")
+    manifest.append({
+        "path": path.relative_to(root).as_posix(),
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest()
+    })
+print(json.dumps(manifest, indent=2))
+</code></pre>
+
+<p>Run it against the <strong>extracted application directory</strong>, not the parent export collection:</p>
+
+<pre><code>python inspect_translation_export.py "C:/apex-exports/release-demo"
+</code></pre>
+
+<p>The expected output is a two-element JSON list: relative path, nonzero byte count and SHA-256 for each file. Save the output outside the export directory with your private release evidence. Compare it after copying the package to detect changes in these two files. A hash is useful only against a trusted earlier value; it is not a signature or a check of translation meaning. This two-file inspection is not a whole-package integrity manifest.</p>
+
+<p>The script was checked locally using simplified synthetic files: both nonempty files produced two records, an empty translation artifact failed, and a missing artifact failed. Those fixtures were not valid APEX exports, so these checks do not validate Oracle import behavior. No Oracle connection was used.</p>
+
+<h2>Acceptance checks that file hashes cannot replace</h2>
+
+<p>In a controlled test workspace, review the target application identity, owner and release package before import. Then perform the application's supported translation publication steps as applicable and run the application in each target language.</p>
+
+<p>For the synthetic example, confirm that the English title/button remain “Release review”/“Approve”, and that Arabic shows “مراجعة الإصدار”/“اعتماد”. Check direction, button placement and a validation message as separate observations. Test an explicitly selected language; do not rely solely on the browser's preferred language.</p>
+
+<p>Repeat the exercise for two release paths: a new application installation and a replacement of the existing test application. Record target identity, versions, package reference and observed labels. A successful import message alone does not prove that a user receives the intended language.</p>
+
+<p>If a label is stale, work backward through the evidence: was the translation reviewed before export, did the expected artifacts travel, was the intended package imported, and is the runtime selecting the intended language? Keep generated files intact while diagnosing the cause.</p>
+
+<h2>Keep migration and translation authoring separate</h2>
+
+<p>Use this route when the release contains an Application-Based multilingual application and the toolchain supports the documented export. Keep XLIFF review and translation publication in the authoring workflow; use the export package and acceptance record to govern movement between environments.</p>
+
+<p>The useful release artifact is not just a file with Arabic inside it. It is a reviewed application package plus evidence that the intended language still works at the destination.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://blogs.oracle.com/apex/oracle-apex-26-2-additional-platform-enhancements">Oracle: APEX 26.2 platform enhancements</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/changed-behavior.html">Oracle: changed behavior in APEX 26.2</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/exporting-an-application.html">Oracle: exporting an application</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/understanding-application-translation-and-globalization-support.html">Oracle: application translation and globalization</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد يصل التطبيق إلى بيئة الاختبار بصفحاته كاملة، ثم يفاجأ أول مستخدم عربي بأن النصوص غير صحيحة. قد تحمل الحزمة تعريف التطبيق دون مستودع الترجمة، أو تحمل ترجمة لم تعد تطابق العناوين التي راجعها الفريق.</p>
+
+<p>في <a href="https://www.linkedin.com/feed/update/urn:li:activity:7533394467475877888/">بوستي الأصلي على LinkedIn</a> أشرت إلى تصدير APEXlang مع الترجمات. السؤال العملي هو كيف نحول هذا الخيار إلى دليل على سلامة الإصدار: ما الأجزاء التي يجب أن تنتقل معًا؟ وماذا يثبت فحص الملفات؟ وما الذي يحتاج اختبار تشغيل؟</p>
+
+<h2>حدد طريقة الترجمة أولًا</h2>
+
+<p>هذا الدليل يخص ترجمة <strong>Application-Based</strong>. تدعم APEX كذلك طريقة Text-Message Based، وتختلف طريقة اختيار اللغة وعرض التطبيق بينهما. راجع إعدادات Globalization قبل تطبيق خطوات النقل. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/understanding-application-translation-and-globalization-support.html">نظرة Oracle العامة على الترجمة</a>.</p>
+
+<p>وجود اسمَي لغتين في قائمة لا يثبت أن التطبيق يستخدم الطريقة المقصودة هنا. سجّل اللغة الأساسية واللغات المستهدفة وطريقة الترجمة ضمن معلومات الإصدار.</p>
+
+<h2>ما الذي تغير في APEX 26.2؟</h2>
+
+<p>توثق Oracle إزالة قيد APEX 26.1 الذي كان يمنع تصدير تطبيقات Application-Based بالصيغة APEXlang. يُصدَّر المستودع في <code>generated-artifacts/translations.sql</code> ويقرأه الاستيراد تلقائيًا. وتوضح Oracle أن ملفات المجلد المولّد لا تُعدَّل يدويًا. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/changed-behavior.html">تغيّر السلوك في 26.2</a>.</p>
+
+<p>إذًا ملف SQL المولّد جزء من حزمة الإصدار. لا تنتقِ ملفات <code>.apx</code> المقروءة وحدها وتفترض بقاء كل الأجزاء المطلوبة. عدّل الترجمة من المسار المدعوم داخل التطبيق ثم أعد التصدير.</p>
+
+<p>تشرح Oracle كذلك وجود ربط اللغات في <code>application.apx</code> وربط الترجمات بالمكونات عند تثبيت تطبيق جديد وعند الاستيراد البديل. في App Builder افتح Export ثم APEXlang ثم Custom Export وفعّل Translation. يحتاج مسار SQLcl إلى 26.3، ومسار إضافة SQL Developer إلى 26.3.0. <a href="https://blogs.oracle.com/apex/oracle-apex-26-2-additional-platform-enhancements">دليل تحسينات المنصة من Oracle</a>.</p>
+
+<h2>مثال إصدار محدد</h2>
+
+<p>استخدم تطبيق تطوير قابلًا للاستغناء عنه، نرمز له هنا بالرقم <code>12345</code>، لغته الأساسية الإنجليزية وله ترجمة عربية مُراجَعة. افترض أن فيه عنوان صفحة “Release review” وزرًا “Approve”، وترجمتهما “مراجعة الإصدار” و“اعتماد”. هذه نصوص افتراضية لاختبار القبول.</p>
+
+<p>أكمل تجهيز الترجمة ومراجعتها بالمسار المدعوم قبل التصدير. تضمين المستودع ينقل محتواه الحالي، ولا يكتب النص العربي الناقص بدلًا منك.</p>
+
+<p>في SQLcl 26.3، بعد اختيار اتصال التطوير المصرح به، تصبح صيغة التصدير الموثقة:</p>
+
+<pre><code>apex export -applicationid 12345 -exptype APEXLANG -expTranslations -dir "C:/apex-exports"
+</code></pre>
+
+<p>رقم التطبيق والمجلد أمثلة. لم يُنفذ هذا الأمر على Oracle لهذا المقال. راجع اسم مجلد التطبيق الناتج فعليًا، ولا تفترض أنه يحمل رقم التطبيق. احتفظ بالحزمة كاملة للاستيراد الخاضع للمراجعة لاحقًا.</p>
+
+<p>اختر إعدادات التصدير عمدًا. تميز Oracle بين Standard وRuntime وFull وCustom؛ وقد يحتوي Full على بيانات تشغيل خاصة بالبيئة، ولذلك لا توصي به للتحكم في الإصدارات. عبارة «التطبيق كاملًا» تختلف عن نوع التصدير المسمى Full. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/exporting-an-application.html">توثيق تصدير التطبيقات</a>.</p>
+
+<h2>افحص ملفين دون تنفيذهما</h2>
+
+<p>احفظ الكود التالي باسم <code>inspect_translation_export.py</code>. يحتاج Python 3.9 أو أحدث ويقرأ ملفين متوقعين. لا يحلل APEXlang ولا يفسر SQL ولا يستورد شيئًا ولا يثبت اكتمال الترجمة.</p>
+
+<pre><code>from pathlib import Path
+import hashlib
+import json
+import sys
+
+root = Path(sys.argv[1]).resolve(strict=True)
+if not root.is_dir():
+    raise SystemExit("Choose an extracted application directory")
+
+expected = [root / "application.apx",
+            root / "generated-artifacts" / "translations.sql"]
+manifest = []
+for path in expected:
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(root):
+        raise SystemExit("Artifact resolves outside the export directory")
+    if not resolved.is_file():
+        raise SystemExit("Expected an artifact file")
+    data = resolved.read_bytes()
+    if not data:
+        raise SystemExit("Required artifact is empty")
+    manifest.append({
+        "path": path.relative_to(root).as_posix(),
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest()
+    })
+print(json.dumps(manifest, indent=2))
+</code></pre>
+
+<p>نفذه على <strong>مجلد التطبيق بعد فك الضغط</strong>، وليس المجلد الأب الذي يجمع عدة صادرات:</p>
+
+<pre><code>python inspect_translation_export.py "C:/apex-exports/release-demo"
+</code></pre>
+
+<p>الناتج المتوقع قائمة JSON من عنصرين، لكل ملف مساره النسبي وعدد بايتات أكبر من صفر وبصمة SHA-256. احفظ الناتج خارج مجلد التصدير مع أدلة الإصدار الخاصة. قارنه بعد نسخ الحزمة لاكتشاف التغير في هذين الملفين. البصمة تفيد عند مقارنتها بقيمة سابقة موثوقة؛ ليست توقيعًا رقميًا ولا فحصًا لمعنى الترجمة. وهذا الفحص لملفين ليس بيان سلامة شاملًا لكل الحزمة.</p>
+
+<p>فُحص السكربت محليًا بملفات افتراضية مبسطة: أنتج وجود الملفين غير الفارغين سجلين، وفشل عند فراغ ملف الترجمة أو غيابه. هذه الملفات ليست صادرات APEX صالحة، فلا تثبت الاختبارات سلوك الاستيراد في Oracle. لم يُستخدم أي اتصال Oracle.</p>
+
+<h2>اختبارات قبول لا تعوضها بصمات الملفات</h2>
+
+<p>في مساحة عمل اختبار خاضعة للمراجعة، راجع هوية التطبيق المستهدف ومالكه وحزمة الإصدار قبل الاستيراد. ثم نفذ خطوات نشر الترجمة المدعومة حسب حالة التطبيق وشغله بكل لغة مستهدفة.</p>
+
+<p>في المثال الافتراضي، تحقق أن العنوان والزر بالإنجليزية هما “Release review” و“Approve”، وأن العربية تعرض “مراجعة الإصدار” و“اعتماد”. افحص الاتجاه وموضع الزر ورسالة تحقق كملاحظات منفصلة. اختبر لغة مختارة صراحة، ولا تعتمد فقط على تفضيلات لغة المتصفح.</p>
+
+<p>كرر التجربة لمسارين: تثبيت تطبيق جديد، واستبدال تطبيق الاختبار الموجود. سجّل هوية الهدف والإصدارات ومرجع الحزمة والنصوص التي ظهرت. رسالة نجاح الاستيراد وحدها لا تثبت أن المستخدم يرى اللغة المطلوبة.</p>
+
+<p>لو ظهر نص قديم، ارجع عبر الأدلة: هل روجعت ترجمته قبل التصدير؟ وهل انتقلت الملفات المطلوبة؟ وهل استُوردت الحزمة المقصودة؟ وهل التشغيل يختار اللغة الصحيحة؟ احتفظ بالملفات المولّدة كما هي أثناء تشخيص السبب.</p>
+
+<h2>افصل النقل عن تأليف الترجمة</h2>
+
+<p>اختر هذا المسار عندما يتضمن الإصدار تطبيقًا متعدد اللغات بطريقة Application-Based، وتدعم الأدوات صيغة التصدير الموثقة. أبق مراجعة XLIFF ونشر الترجمة ضمن تجهيز المحتوى، واستخدم حزمة التصدير وسجل القبول لضبط انتقاله بين البيئات.</p>
+
+<p>الجزء المفيد من الإصدار ليس مجرد ملف يحتوي العربية، بل حزمة تطبيق مُراجَعة ودليل على أن اللغة المقصودة تعمل في الوجهة.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://blogs.oracle.com/apex/oracle-apex-26-2-additional-platform-enhancements">Oracle: APEX 26.2 platform enhancements</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/changed-behavior.html">Oracle: changed behavior in APEX 26.2</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/exporting-an-application.html">Oracle: exporting an application</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/understanding-application-translation-and-globalization-support.html">Oracle: application translation and globalization</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/move-apexlang-translations-as-a-reviewed-release-package" target="_blank" rel="noopener noreferrer">Move APEXlang Translations as a Reviewed Release Package</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7533394467475877888/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>
