@@ -1,0 +1,189 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="اختبر تثبيت APEX من بيئة نظيفة باستخدام uc-local-apex-dev | كريم الجيزاوي" data-title-en="Test a Clean APEX Install with uc-local-apex-dev | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>اختبر تثبيت APEX من بيئة نظيفة باستخدام uc-local-apex-dev | كريم الجيزاوي</title><meta name="description" content="اكشف الاعتماديات المخفية بتثبيت نظيف متكرر، وافصل نجاح التثبيت عن سلامة الترقية."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="اختبر تثبيت APEX من بيئة نظيفة باستخدام uc-local-apex-dev | كريم الجيزاوي"><meta property="og:description" content="اكشف الاعتماديات المخفية بتثبيت نظيف متكرر، وافصل نجاح التثبيت عن سلامة الترقية."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/clean-install-2026-12-02.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/test-a-clean-apex-install-with-uc-local-apex-dev"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/test-a-clean-apex-install-with-uc-local-apex-dev"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Test a Clean APEX Install with uc-local-apex-dev", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/test-a-clean-apex-install-with-uc-local-apex-dev", "image": "https://k-elgezawy.github.io/assets/covers/clean-install-2026-12-02.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="اختبر تثبيت APEX من بيئة نظيفة باستخدام uc-local-apex-dev" data-en="Test a Clean APEX Install with uc-local-apex-dev">اختبر تثبيت APEX من بيئة نظيفة باستخدام uc-local-apex-dev</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="6 دقائق قراءة" data-en="6 min read">6 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/clean-install-2026-12-02.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/test-a-clean-apex-install-with-uc-local-apex-dev" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>“It installs on my development database” can mean “it depends on things I forgot were already there.” An old table, a manually granted privilege or a package left from a previous experiment can hide a gap in an application release.</p>
+
+<p>In my <a href="https://www.linkedin.com/feed/update/urn:li:activity:7513244587965014016/">original LinkedIn post</a>, I highlighted uc-local-apex-dev by United Codes and Philipp Hartenfeller as a way to spend less time maintaining a local Oracle APEX environment. One especially useful capability is repeatable clean-install testing. Here is a focused way to use it as release evidence, with a synthetic example and clear limits.</p>
+
+<h2>A local sandbox has a specific purpose</h2>
+
+<p>The project packages Oracle Database, APEX and ORDS with development scripts and supports Docker and Podman. Its maintainers explicitly limit the default environment to local development: passwords are stored in plaintext and security settings are relaxed. Keep real customer data and production credentials out of this lab. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/">Project documentation</a>.</p>
+
+<p>This article assumes the lab has already been installed using the project's setup guide. The commands below are examples for that disposable local environment. They were not executed against an Oracle instance for this article.</p>
+
+<h2>Know what the test resets</h2>
+
+<p>The documented <code>test-app-install</code> command creates or clears <code>UC_TESTINSTALL_1</code>, installs an application and its supporting objects, and reports object counts, invalid objects and an APEX dependency scan. It therefore changes a dedicated test schema/workspace; it is not a read-only validation command. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/install-apps-scripts/">Install testing guide</a>.</p>
+
+<p>Use this only where the dedicated test state may be discarded. Treat its name as a scope to verify, not permission to point the scripts at another database. Keep the confirmation prompt while learning the workflow.</p>
+
+<p>Two people or two CI jobs sharing this same test target can interfere with one another. Serialize the tests, or give each job an independently provisioned lab. A clean test environment must also have a clear owner during the run.</p>
+
+<h2>Record the environment before the result</h2>
+
+<p>From the checked-out project directory, record its commit and working tree state, then inspect the available command syntax:</p>
+
+<pre><code>git rev-parse HEAD
+git status --short
+./local-26ai.sh --help
+</code></pre>
+
+<p>Also record the actual database, APEX and ORDS versions, the application export filename and the test time. The project revision and the APEX version are separate facts. Avoid “latest” as the only version description: a result needs to be tied to the environment that produced it. The wrapper's documented command interface is described in the <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/reference/commands/">command reference</a>.</p>
+
+<h2>Build a tiny, inspectable installation example</h2>
+
+<p>Save this synthetic script as <code>release/probe.sql</code>. It defines a table, adds two rows and prints a simple reconciliation query:</p>
+
+<pre><code>create table demo_install_probe (
+    probe_id number primary key,
+    label    varchar2(40) not null,
+    units    number not null check (units &gt;= 0)
+);
+
+insert into demo_install_probe values (1, 'First sample', 3);
+insert into demo_install_probe values (2, 'Second sample', 5);
+commit;
+
+select count(*) as row_count, sum(units) as total_units
+  from demo_install_probe;
+</code></pre>
+
+<p>For a successful first installation, the final query should return <code>ROW_COUNT = 2</code> and <code>TOTAL_UNITS = 8</code>. These are expected results derived from the two inserts, not results observed from a live Oracle execution.</p>
+
+<p>In the local lab, the corresponding script test is:</p>
+
+<pre><code>./local-26ai.sh test-script-install ./release/probe.sql
+</code></pre>
+
+<p>The project's <code>test-script-install</code> also recreates a clean test target before running the SQL and reports object counts and invalid objects. It does not have the same application dependency-scan result as the application-install path. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/reference/commands/">Command reference</a>.</p>
+
+<p>Inspect the script output and the summary together. Confirm the sample table is present and the reconciliation values are correct; do not assume the schema's total object count will be exactly one, since the environment can include other objects.</p>
+
+<h2>Test the actual application artifact</h2>
+
+<p>For the next exercise, build a small lab application whose report reads <code>DEMO_INSTALL_PROBE</code>. Include the table creation and synthetic seed data in its supporting installation objects, then produce the SQL application export as <code>release/demo_app.sql</code>.</p>
+
+<p>Run this as a separate clean-install test:</p>
+
+<pre><code>./local-26ai.sh test-app-install ./release/demo_app.sql
+</code></pre>
+
+<p>This second test clears the dedicated target again. The table from the earlier script test is not a prerequisite you can silently rely on. The application package must recreate its own required objects, or explicitly document prerequisites that the chosen test setup supplies.</p>
+
+<p>Read the install output, invalid-object list and dependency scan. Then run the installed application, open the report and confirm both sample rows. Exercise one form validation or application action as well. These runtime checks answer questions that a metadata installation summary cannot answer alone.</p>
+
+<h2>Use a deliberate failure to challenge the package</h2>
+
+<p>Create a separate experimental export that omits the table installation script. Run that artifact through the same clean-install path, retaining its failure evidence separately from the candidate release. If the application definition imports but its report fails because the table is missing, the overall release test has failed.</p>
+
+<p>Then restore the complete package and repeat. If both variants appear successful, check whether you verified the runtime report and whether your supposedly clean target still contains a dependency. The useful result is a reproducible difference between an incomplete package and the complete one.</p>
+
+<p>A repeated clean installation is not proof that an upgrade script is safe on an existing database. Resetting the target avoids the very historical state that an upgrade must preserve. Design an independent upgrade test with representative synthetic existing data when that is the release question.</p>
+
+<h2>Keep backup scope and upgrade scope explicit</h2>
+
+<p>The backup guide explains that <code>backup-all</code> selects schemas using password entries in the project's <code>.env</code>; its name does not mean a physical backup of everything in Oracle. Verify what your backup covers and test restoration separately. Do not paste that file into a release log or public issue. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/backups/">Backup documentation</a>.</p>
+
+<p>For this clean-install exercise, the evidence can be compact: project revision, component versions, artifact identity, install output, invalid/dependency findings, and the two runtime observations. An installation pass establishes a useful foundation. Authentication, external services, permissions, performance and existing-data migrations still need their own tests.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/">United Codes: project and local development boundary</a></li>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/install-apps-scripts/">United Codes: testing application and script installs</a></li>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/reference/commands/">United Codes: command reference</a></li>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/backups/">United Codes: backup scope</a></li>
+<li><a href="https://github.com/United-Codes/uc-local-apex-dev">Project repository</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>عبارة «التطبيق بيتثبت عندي في بيئة التطوير» قد تعني «التطبيق يعتمد على أشياء موجودة نسيت أنها موجودة». جدول قديم أو صلاحية أُضيفت يدويًا أو حزمة متبقية من تجربة سابقة قد تخفي نقصًا في الإصدار.</p>
+
+<p>في <a href="https://www.linkedin.com/feed/update/urn:li:activity:7513244587965014016/">بوستي الأصلي على LinkedIn</a> أشرت إلى uc-local-apex-dev من United Codes وPhilipp Hartenfeller لتقليل وقت إدارة بيئة Oracle APEX المحلية. من إمكانياته المفيدة اختبار التثبيت المتكرر في حالة نظيفة. هذا دليل محدد لاستخدامه كدليل على الإصدار، بمثال افتراضي وحدود واضحة.</p>
+
+<h2>لبيئة التجربة المحلية غرض محدد</h2>
+
+<p>يجمع المشروع Oracle Database وAPEX وORDS مع سكربتات التطوير، ويدعم Docker وPodman. يحدد القائمون عليه أن إعداداته الافتراضية للتطوير المحلي؛ كلمات المرور محفوظة كنص واضح وبعض إعدادات الأمان مخففة. أبق بيانات العملاء الحقيقية وبيانات دخول الإنتاج خارج هذه التجربة. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/">توثيق المشروع</a>.</p>
+
+<p>يفترض المقال أن المعمل المحلي ثُبّت بالفعل باتباع دليل المشروع. الأوامر التالية أمثلة لهذه البيئة المحلية القابلة للاستغناء عنها، ولم تُنفذ على Oracle لهذا المقال.</p>
+
+<h2>افهم ما الذي يعاد تجهيزه في الاختبار</h2>
+
+<p>يوضح التوثيق أن <code>test-app-install</code> ينشئ أو يفرغ <code>UC_TESTINSTALL_1</code>، ويثبت التطبيق والكائنات الداعمة، ثم يعرض أعداد الكائنات وغير الصالح منها وفحص اعتماديات APEX. إذًا هو يغير مخططًا ومساحة عمل للاختبار، وليس أمر تحقق للقراءة فقط. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/install-apps-scripts/">دليل اختبار التثبيت</a>.</p>
+
+<p>استخدمه فقط عندما يُسمح بالتخلص من حالة الاختبار المخصصة. اسم المخطط نطاق تتأكد منه، وليس تصريحًا لتوجيه السكربتات لقاعدة أخرى. احتفظ بطلب التأكيد أثناء تعلم سير العمل.</p>
+
+<p>شخصان أو مهمتا CI يستخدمان نفس هدف الاختبار قد يتداخل عملهما. نفذ الاختبارات بالتتابع، أو خصص معملًا مستقلًا لكل مهمة. نظافة البيئة تحتاج كذلك مالكًا واضحًا أثناء التشغيل.</p>
+
+<h2>سجّل البيئة قبل النتيجة</h2>
+
+<p>من مجلد نسخة المشروع، سجل معرّف commit وحالة ملفات العمل، ثم راجع صيغة الأوامر المتاحة:</p>
+
+<pre><code>git rev-parse HEAD
+git status --short
+./local-26ai.sh --help
+</code></pre>
+
+<p>سجل أيضًا إصدارات قاعدة البيانات وAPEX وORDS الفعلية، واسم ملف تصدير التطبيق ووقت الاختبار. إصدار المشروع وإصدار APEX معلومتان منفصلتان. لا تجعل «آخر إصدار» وصفك الوحيد؛ النتيجة تحتاج ارتباطًا بالبيئة التي أنتجتها. واجهة أوامر السكربت موثقة في <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/reference/commands/">مرجع الأوامر</a>.</p>
+
+<h2>جهّز مثال تثبيت صغيرًا يسهل فحصه</h2>
+
+<p>احفظ السكربت الافتراضي التالي باسم <code>release/probe.sql</code>. ينشئ جدولًا ويضيف صفين ثم يعرض استعلام مطابقة بسيطًا:</p>
+
+<pre><code>create table demo_install_probe (
+    probe_id number primary key,
+    label    varchar2(40) not null,
+    units    number not null check (units &gt;= 0)
+);
+
+insert into demo_install_probe values (1, 'First sample', 3);
+insert into demo_install_probe values (2, 'Second sample', 5);
+commit;
+
+select count(*) as row_count, sum(units) as total_units
+  from demo_install_probe;
+</code></pre>
+
+<p>عند نجاح التثبيت الأول، المتوقع أن يرجع الاستعلام <code>ROW_COUNT = 2</code> و<code>TOTAL_UNITS = 8</code>. هذه نتائج متوقعة من صفّي الإدخال، وليست نتائج تنفيذ شاهدناها على Oracle.</p>
+
+<p>في المعمل المحلي، أمر اختبار السكربت المقابل هو:</p>
+
+<pre><code>./local-26ai.sh test-script-install ./release/probe.sql
+</code></pre>
+
+<p>كذلك يعيد <code>test-script-install</code> تجهيز هدف اختبار نظيف قبل تشغيل SQL، ويعرض أعداد الكائنات وغير الصالح منها. لكنه لا يقدم نفس نتيجة فحص اعتماديات التطبيق الموجودة في مسار اختبار تثبيت التطبيق. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/reference/commands/">مرجع الأوامر</a>.</p>
+
+<p>افحص خرج السكربت والملخص معًا. تأكد من وجود جدول المثال وصحة قيم المطابقة؛ لا تفترض أن إجمالي كائنات المخطط يساوي واحدًا بالضبط، فقد تضم البيئة كائنات أخرى.</p>
+
+<h2>اختبر ملف التطبيق الفعلي</h2>
+
+<p>في التمرين التالي، ابن تطبيقًا صغيرًا في المعمل، فيه تقرير يقرأ <code>DEMO_INSTALL_PROBE</code>. أدرج إنشاء الجدول والبيانات الافتراضية ضمن كائنات التثبيت الداعمة، ثم صدّر التطبيق بصيغة SQL إلى <code>release/demo_app.sql</code>.</p>
+
+<p>نفذ الاختبار التالي بصورة مستقلة في حالة نظيفة:</p>
+
+<pre><code>./local-26ai.sh test-app-install ./release/demo_app.sql
+</code></pre>
+
+<p>الاختبار الثاني يعيد تفريغ الهدف المخصص مرة أخرى. جدول اختبار السكربت السابق ليس متطلبًا يمكنك الاعتماد عليه دون تصريح. يجب أن تعيد حزمة التطبيق إنشاء كائناتها المطلوبة، أو توثق صراحة المتطلبات التي توفرها تهيئة الاختبار المختارة.</p>
+
+<p>راجع خرج التثبيت وقائمة الكائنات غير الصالحة وفحص الاعتماديات. ثم شغّل التطبيق المثبت وافتح التقرير وتأكد من ظهور صفّي المثال. اختبر كذلك تحققًا في نموذج أو إجراءً في التطبيق. هذه المراجعة أثناء التشغيل تجيب عن أسئلة لا يجيب عنها ملخص تثبيت التعريفات وحده.</p>
+
+<h2>تحدّ الحزمة بنقص متعمد</h2>
+
+<p>أنشئ تصديرًا تجريبيًا منفصلًا يحذف سكربت إنشاء الجدول. اختبره بنفس مسار التثبيت النظيف، واحفظ دليل فشله منفصلًا عن الإصدار المرشح. إذا استُورد تعريف التطبيق لكن تقريره فشل لغياب الجدول، فاختبار الإصدار ككل فاشل.</p>
+
+<p>ثم أعد الحزمة الكاملة وكرر التجربة. إذا بدت النسختان ناجحتين، راجع هل اختبرت التقرير أثناء التشغيل، وهل الهدف المفترض أنه نظيف ما زال يحتوي اعتمادية. القيمة العملية هي فرق يمكن إعادة إنتاجه بين الحزمة الناقصة والكاملة.</p>
+
+<p>نجاح تثبيت نظيف متكرر لا يثبت سلامة سكربت ترقية على قاعدة موجودة. إعادة تهيئة الهدف تتجنب تحديدًا الحالة التاريخية التي يجب أن تحافظ عليها الترقية. صمم اختبار ترقية مستقلًا ببيانات افتراضية ممثلة للحالة الموجودة عندما يكون هذا هو سؤال الإصدار.</p>
+
+<h2>وضّح نطاق النسخ الاحتياطي والترقية</h2>
+
+<p>يشرح دليل النسخ الاحتياطي أن <code>backup-all</code> يختار المخططات من إدخالات كلمات المرور في <code>.env</code>؛ اسمه لا يعني نسخة مادية لكل ما في Oracle. تحقق من نطاق النسخة واختبر الاستعادة منفصلة. لا تلصق هذا الملف في سجل إصدار أو بلاغ عام. <a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/backups/">توثيق النسخ الاحتياطي</a>.</p>
+
+<p>في تمرين التثبيت النظيف، يمكن أن تكون الأدلة مختصرة: commit المشروع وإصدارات المكونات وهوية الملف وخرج التثبيت ونتائج الكائنات والاعتماديات وملاحظتا التشغيل. نجاح التثبيت أساس مفيد. وتحتاج المصادقة والخدمات الخارجية والصلاحيات والأداء ونقل البيانات القائمة اختبارات خاصة بها.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/">United Codes: project and local development boundary</a></li>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/install-apps-scripts/">United Codes: testing application and script installs</a></li>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/reference/commands/">United Codes: command reference</a></li>
+<li><a href="https://www.united-codes.com/products/uc-local-apex-dev/docs/getting-started/backups/">United Codes: backup scope</a></li>
+<li><a href="https://github.com/United-Codes/uc-local-apex-dev">Project repository</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/test-a-clean-apex-install-with-uc-local-apex-dev" target="_blank" rel="noopener noreferrer">Test a Clean APEX Install with uc-local-apex-dev</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7513244587965014016/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>

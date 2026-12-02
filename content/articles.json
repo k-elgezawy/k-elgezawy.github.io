@@ -711,5 +711,20 @@
     "minutes": 6,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 51,
+    "slug": "test-a-clean-apex-install-with-uc-local-apex-dev",
+    "title": "Test a Clean APEX Install with uc-local-apex-dev",
+    "titleAr": "اختبر تثبيت APEX من بيئة نظيفة باستخدام uc-local-apex-dev",
+    "canonical": "https://karimelgezawy.hashnode.dev/test-a-clean-apex-install-with-uc-local-apex-dev",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7513244587965014016/",
+    "category": "development",
+    "cover": "assets/covers/clean-install-2026-12-02.png",
+    "excerpt": "اكشف الاعتماديات المخفية بتثبيت نظيف متكرر، وافصل نجاح التثبيت عن سلامة الترقية.",
+    "excerptEn": "Expose hidden dependencies with repeatable clean installs and distinguish installation from upgrade evidence.",
+    "minutes": 6,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
