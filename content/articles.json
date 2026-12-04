@@ -726,5 +726,20 @@
     "minutes": 6,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 52,
+    "slug": "measure-apex-latency-without-misreading-p95",
+    "title": "Measure APEX Latency Without Misreading P95",
+    "titleAr": "قِس زمن APEX دون إساءة تفسير P95",
+    "canonical": "https://karimelgezawy.hashnode.dev/measure-apex-latency-without-misreading-p95",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7510589893044154369/",
+    "category": "development",
+    "cover": "assets/covers/latency-p95-2026-12-04.png",
+    "excerpt": "افهم P95 وحجم العينة والقياسات الناقصة، واربط مؤشرات البطء بفحص Debug موثق.",
+    "excerptEn": "Define the sample, handle missing timings and use percentiles to guide an APEX debug investigation.",
+    "minutes": 6,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]

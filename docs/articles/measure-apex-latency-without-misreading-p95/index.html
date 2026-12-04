@@ -1,0 +1,319 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="قِس زمن APEX دون إساءة تفسير P95 | كريم الجيزاوي" data-title-en="Measure APEX Latency Without Misreading P95 | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>قِس زمن APEX دون إساءة تفسير P95 | كريم الجيزاوي</title><meta name="description" content="افهم P95 وحجم العينة والقياسات الناقصة، واربط مؤشرات البطء بفحص Debug موثق."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="قِس زمن APEX دون إساءة تفسير P95 | كريم الجيزاوي"><meta property="og:description" content="افهم P95 وحجم العينة والقياسات الناقصة، واربط مؤشرات البطء بفحص Debug موثق."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/latency-p95-2026-12-04.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/measure-apex-latency-without-misreading-p95"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/measure-apex-latency-without-misreading-p95"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Measure APEX Latency Without Misreading P95", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/measure-apex-latency-without-misreading-p95", "image": "https://k-elgezawy.github.io/assets/covers/latency-p95-2026-12-04.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="قِس زمن APEX دون إساءة تفسير P95" data-en="Measure APEX Latency Without Misreading P95">قِس زمن APEX دون إساءة تفسير P95</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="6 دقائق قراءة" data-en="6 min read">6 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/latency-p95-2026-12-04.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/measure-apex-latency-without-misreading-p95" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>A slow approval can disappear inside a reasonable average. But adding a P95 tile does not automatically make the dashboard trustworthy: first decide what one observation means, which timings are missing, and where the measured operation ends.</p>
+
+<p>This expands <a href="https://www.linkedin.com/feed/update/urn:li:activity:7510589893044154369/">my original post about approval timing</a> into a reproducible SQL lesson. All numbers below are synthetic. The SQL is illustrative and was not executed against Oracle; the expected arithmetic was checked separately.</p>
+
+<h2>Define the measurement before choosing the chart</h2>
+
+<p>Write down the application, operation, time window, duration unit, and counted entity. A logged page event is not necessarily an approved business request, a unique employee, or an entire workflow. Retries can produce several events for one business operation. A background job may continue after the foreground response.</p>
+
+<p>An APEX log duration also does not establish browser click-to-visible-result time. Keep server activity timing, browser timing, and business completion timing as separate measurements, connected by an appropriate correlation identifier where available. A fast response can coexist with a slow downstream operation.</p>
+
+<h2>A complete example with an awkward tail</h2>
+
+<p>Run this single statement in an Oracle development SQL worksheet. It creates no table and reads no application data. Eighteen events take one second, one takes five, one takes twenty-one, and one has an unknown duration.</p>
+
+<pre><code>with sample_events (event_no, elapsed_sec) as (
+    select level,
+           case when level &lt;= 18 then 1
+                when level = 19 then 5
+                when level = 20 then 21
+                else cast(null as number)
+           end
+      from dual
+    connect by level &lt;= 21
+)
+select count(*) as logged_events,
+       count(elapsed_sec) as timed_events,
+       count(*) - count(elapsed_sec) as missing_timings,
+       round(avg(elapsed_sec), 2) as avg_sec,
+       round(percentile_cont(0.95)
+             within group (order by elapsed_sec), 2) as p95_cont_sec,
+       percentile_disc(0.95)
+             within group (order by elapsed_sec) as p95_disc_sec,
+       max(elapsed_sec) as max_sec,
+       count(case when elapsed_sec &gt; 5 then 1 end) as over_5_sec,
+       round(100 * count(case when elapsed_sec &gt; 5 then 1 end)
+             / nullif(count(elapsed_sec), 0), 2) as over_5_pct
+  from sample_events;
+</code></pre>
+
+<p>Expected output:</p>
+
+<table>
+<thead>
+<tr>
+  <th>LOGGED_EVENTS</th>
+  <th>TIMED_EVENTS</th>
+  <th>MISSING_TIMINGS</th>
+  <th>AVG_SEC</th>
+  <th>P95<em>CONT</em>SEC</th>
+  <th>P95<em>DISC</em>SEC</th>
+  <th>MAX_SEC</th>
+  <th>OVER<em>5</em>SEC</th>
+  <th>OVER<em>5</em>PCT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>21</td>
+  <td>20</td>
+  <td>1</td>
+  <td>2.2</td>
+  <td>5.8</td>
+  <td>5</td>
+  <td>21</td>
+  <td>1</td>
+  <td>5</td>
+</tr>
+</tbody>
+</table>
+
+<p>Oracle's <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_CONT.html">PERCENTILE_CONT documentation</a> defines interpolation. Here the rank is <code>1 + 0.95 * (20 - 1) = 19.05</code>: five percent of the distance from 5 to 21 gives 5.8. No event actually took 5.8 seconds. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_DISC.html">PERCENTILE_DISC</a> instead returns an observed value, which is 5 for this sample. State which definition your dashboard uses.</p>
+
+<p>The maximum is 21 even though the average is 2.2. The exact threshold question, “How many known timings exceeded five seconds?”, has the direct answer one out of twenty. Use that count alongside the percentile; a percentile is not a substitute for a service threshold or an error rate.</p>
+
+<h2>Do not turn an unknown duration into zero</h2>
+
+<p><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COUNT.html">COUNT(*) counts rows; COUNT(expression) counts non-null expressions</a>. The percentile calculations ignore nulls. That is why the denominator above is 20, not 21. A missing measurement is unknown, not a successful zero-second execution.</p>
+
+<p>Try three checks: change the threshold from <code>&gt; 5</code> to <code>&gt;= 5</code> and expect two events and 10%; change event 20 from 21 seconds to 5 and expect an average of 1.4 and both percentiles equal to 5; make every duration null and expect 21 missing timings, null averages/percentiles, and a null percentage. <code>NULLIF</code> prevents a zero denominator, but the null percentage still needs an explicit “no timed events” label in the dashboard.</p>
+
+<h2>Move to a documented APEX log without mixing column names</h2>
+
+<p>The original post uses <code>APEX_WORKSPACE_ACTIVITY_LOG</code>. For the runnable reporting pattern below, use the separately documented <code>APEX_ACTIVITY_LOG</code>: <code>FLOW_ID</code> identifies the application, <code>STEP_ID</code> the page, <code>TIME_STAMP</code> the time logged at the end of the page view, and <code>ELAP</code> its duration in seconds. These names are not interchangeable with the other view's columns. <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/creating-custom-activity-reports-using-apex_activity_log.html">Oracle's column reference</a>.</p>
+
+<p>In the correct development workspace, replace the illustrative application ID 9000 and dates with values for your own lab. Run the SELECT in SQL Workshop or use it as a report source. Logging must already be enabled and the requested period must still be retained. This statement groups all available events per page; it intentionally does not claim to count Approve operations.</p>
+
+<pre><code>with parameters as (
+    select 9000 as app_id,
+           date '2026-12-01' as from_date,
+           date '2026-12-02' as to_date
+      from dual
+)
+select l.step_id as page_id,
+       count(*) as logged_events,
+       count(l.elap) as timed_events,
+       count(*) - count(l.elap) as missing_timings,
+       round(avg(l.elap), 2) as avg_sec,
+       round(percentile_cont(0.95)
+             within group (order by l.elap), 2) as p95_cont_sec,
+       max(l.elap) as max_sec,
+       count(case when l.elap &gt; 5 then 1 end) as over_5_sec,
+       round(100 * count(case when l.elap &gt; 5 then 1 end)
+             / nullif(count(l.elap), 0), 2) as over_5_pct
+  from apex_activity_log l
+ cross join parameters p
+ where l.flow_id = p.app_id
+   and l.time_stamp &gt;= p.from_date
+   and l.time_stamp &lt; p.to_date
+ group by l.step_id
+ order by p95_cont_sec desc nulls last, page_id;
+</code></pre>
+
+<p>The half-open interval includes December 1 and excludes December 2, avoiding double counting at the boundary when adjacent windows are compared. These are Oracle DATE values without a time-zone component; define the logging clock convention before calling a window a local business day. Match the same page, operation, release and workload when comparing results. A page that combines rendering, submissions and partial refreshes may need further separation before its percentile answers a useful question.</p>
+
+<p>For operation-specific reporting with <code>APEX_WORKSPACE_ACTIVITY_LOG</code>, inspect the installed view in APEX Views and reproduce the operation in the lab to confirm which request and event-type values are actually logged. A filter such as <code>REQUEST_VALUE = 'APPROVE'</code> is valid only if that is the recorded contract for this path. A button caption is not evidence that the log stores that value. Count log records separately from business IDs and users.</p>
+
+<h2>A thirty-day filter cannot recover expired observations</h2>
+
+<p>Oracle APEX 24.2 documents a default log retention interval of fourteen days, with administrator-controlled settings. Verify the actual setting and coverage before claiming a complete thirty-day comparison. No rows can mean missing logging, a scope mismatch or expired data; it does not mean “fast.” Summary archives may not retain the distribution needed to reconstruct exact percentiles. If storing longer-lived telemetry, design its scope and access deliberately; do not expose user IDs, IP addresses or raw log exports in public reports. <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/aeadm/configuring-and-deleting-logs-and-log-entries.html">Oracle's retention guide</a>.</p>
+
+<h2>Use the metric to choose the next investigation</h2>
+
+<p>Suppose a development page is slow. Oracle documents finding its <code>DEBUG_PAGE_VIEW_ID</code> through <code>APEX_WORKSPACE_ACTIVITY_LOG</code>. The IDs below are lab placeholders; no debug settings are changed by these queries.</p>
+
+<pre><code>select view_timestamp,
+       application_id,
+       page_id,
+       debug_page_view_id
+  from apex_workspace_activity_log
+ where application_id = 9000
+   and page_id = 10
+ order by view_timestamp desc;
+</code></pre>
+
+<p>Select the entry matching the relevant time and operation, not simply the newest event. Bind its non-null debug ID as <code>P_DEBUG_PAGE_VIEW_ID</code> in a worksheet that supports binds, or replace the bind with that numeric lab ID:</p>
+
+<pre><code>select message_timestamp,
+       message
+  from apex_debug_messages
+ where page_view_id = :P_DEBUG_PAGE_VIEW_ID
+ order by message_timestamp;
+</code></pre>
+
+<p>Debug messages exist only when captured and retained. Review the slow processing steps, then investigate the relevant SQL, waits or external call. The activity percentile alone does not identify the cause. Oracle distinguishes rendering, processing and AJAX views when choosing the debug record and warns that extensive debug capture affects performance. <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/viewing-debug-messages.html">Debug guidance</a>.</p>
+
+<p>For a release comparison, retain the sample size, missing count, threshold count, percentile definition and interval with each result. Do not average daily P95 values to obtain a monthly P95: recompute from the combined observations. Small samples deserve their count beside the number. If exact reproducibility matters, confirm whether the database's <code>APPROX_FOR_PERCENTILE</code> setting substitutes approximate calculations; do not change instance settings for a dashboard example. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/APPROX_FOR_PERCENTILE.html">Oracle's parameter reference</a>.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/creating-custom-activity-reports-using-apex_activity_log.html">Oracle APEX 24.2: APEX<em>ACTIVITY</em>LOG columns and application logging</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_CONT.html">Oracle Database 19c: PERCENTILE_CONT</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_DISC.html">Oracle Database 19c: PERCENTILE_DISC</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COUNT.html">Oracle Database 19c: COUNT</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/viewing-debug-messages.html">Oracle APEX 24.2: Viewing Debug Messages</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/24.2/aeadm/configuring-and-deleting-logs-and-log-entries.html">Oracle APEX 24.2: Managing log intervals and retention</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/APPROX_FOR_PERCENTILE.html">Oracle Database 19c: APPROX<em>FOR</em>PERCENTILE</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7510589893044154369/">Original LinkedIn post by Karim El-Gezawy</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد تختفي عملية موافقة بطيئة داخل متوسط يبدو مقبولًا. لكن إضافة مؤشر P95 لا تجعل لوحة المتابعة موثوقة تلقائيًا: يجب أولًا تحديد ما يمثله كل رصد، والقياسات الناقصة، والنقطة التي تنتهي عندها العملية المقاسة.</p>
+
+<p>يوسّع هذا الدليل <a href="https://www.linkedin.com/feed/update/urn:li:activity:7510589893044154369/">بوستي الأصلي عن زمن الموافقات</a> إلى درس SQL يمكن إعادة تطبيقه. كل الأرقام التالية افتراضية. أكواد Oracle توضيحية ولم تُنفذ على قاعدة بيانات؛ جرى فحص الحسابات المتوقعة بصورة منفصلة.</p>
+
+<h2>عرّف القياس قبل اختيار الرسم</h2>
+
+<p>اكتب التطبيق والعملية والفترة ووحدة الزمن والكيان الذي تعدّه. حدث مسجّل لصفحة لا يساوي بالضرورة طلب أعمال تمت الموافقة عليه، ولا موظفًا مختلفًا، ولا Workflow كاملًا. قد تنتج إعادة المحاولة عدة أحداث لعملية واحدة، وقد تستمر مهمة خلفية بعد انتهاء الرد المباشر.</p>
+
+<p>زمن سجل APEX لا يثبت أيضًا مدة الانتظار من الضغط في المتصفح إلى ظهور النتيجة. افصل زمن نشاط السيرفر عن قياس المتصفح وعن اكتمال عملية الأعمال، واربطها بمعرّف تتبع مناسب عندما يكون متاحًا. يمكن أن يصل الرد سريعًا بينما تبقى العملية التالية بطيئة.</p>
+
+<h2>مثال كامل فيه طلب بطيء وقياس مفقود</h2>
+
+<p>شغّل العبارة التالية في محرر SQL لبيئة Oracle تطوير. لا تنشئ جدولًا ولا تقرأ بيانات تطبيقات. لدينا ثمانية عشر حدثًا بمدة ثانية، وحدث بخمس ثوانٍ، وآخر بإحدى وعشرين ثانية، وحدث مدته غير معروفة.</p>
+
+<pre><code>with sample_events (event_no, elapsed_sec) as (
+    select level,
+           case when level &lt;= 18 then 1
+                when level = 19 then 5
+                when level = 20 then 21
+                else cast(null as number)
+           end
+      from dual
+    connect by level &lt;= 21
+)
+select count(*) as logged_events,
+       count(elapsed_sec) as timed_events,
+       count(*) - count(elapsed_sec) as missing_timings,
+       round(avg(elapsed_sec), 2) as avg_sec,
+       round(percentile_cont(0.95)
+             within group (order by elapsed_sec), 2) as p95_cont_sec,
+       percentile_disc(0.95)
+             within group (order by elapsed_sec) as p95_disc_sec,
+       max(elapsed_sec) as max_sec,
+       count(case when elapsed_sec &gt; 5 then 1 end) as over_5_sec,
+       round(100 * count(case when elapsed_sec &gt; 5 then 1 end)
+             / nullif(count(elapsed_sec), 0), 2) as over_5_pct
+  from sample_events;
+</code></pre>
+
+<p>الناتج المتوقع:</p>
+
+<table>
+<thead>
+<tr>
+  <th>LOGGED_EVENTS</th>
+  <th>TIMED_EVENTS</th>
+  <th>MISSING_TIMINGS</th>
+  <th>AVG_SEC</th>
+  <th>P95<em>CONT</em>SEC</th>
+  <th>P95<em>DISC</em>SEC</th>
+  <th>MAX_SEC</th>
+  <th>OVER<em>5</em>SEC</th>
+  <th>OVER<em>5</em>PCT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>21</td>
+  <td>20</td>
+  <td>1</td>
+  <td>2.2</td>
+  <td>5.8</td>
+  <td>5</td>
+  <td>21</td>
+  <td>1</td>
+  <td>5</td>
+</tr>
+</tbody>
+</table>
+
+<p>يوضح <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_CONT.html">توثيق PERCENTILE_CONT</a> طريقة الاستيفاء. الرتبة هنا <code>1 + 0.95 * (20 - 1) = 19.05</code>: نتحرك بنسبة خمسة بالمئة من المسافة بين 5 و21 فنحصل على 5.8. لا يوجد حدث استغرق 5.8 ثانية فعلًا. أما <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_DISC.html">PERCENTILE_DISC</a> فيعيد قيمة مرصودة فعلًا، وهي 5 في هذه العينة. اذكر التعريف المستخدم في لوحتك.</p>
+
+<p>أطول مدة 21 رغم أن المتوسط 2.2. سؤال «كم قياسًا معروفًا تجاوز خمس ثوانٍ؟» له جواب مباشر: واحد من عشرين. اعرض هذا العدد بجوار النسبة المئينية؛ فهي لا تستبدل حد الخدمة المطلوب أو معدل الأخطاء.</p>
+
+<h2>لا تحوّل المدة غير المعروفة إلى صفر</h2>
+
+<p><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COUNT.html">COUNT(*) تعد الصفوف، بينما COUNT(expression) تعد القيم غير الفارغة</a>. وتتجاهل دوال النسب المئينية القيم الفارغة؛ لذلك مقام النسبة 20 وليس 21. القياس المفقود مجهول، وليس تنفيذًا ناجحًا مدته صفر.</p>
+
+<p>جرّب ثلاثة فحوص: استبدل <code>&gt; 5</code> بـ<code>&gt;= 5</code> فتتوقع حدثين و10%؛ غيّر مدة الحدث 20 من 21 إلى 5 فتتوقع متوسطًا 1.4 والقيمتين المئينيتين 5؛ واجعل كل المدد null فتتوقع 21 قياسًا ناقصًا ومتوسطًا ونسبًا مئينية ونسبة تجاوز فارغة. تمنع <code>NULLIF</code> القسمة على صفر، لكن لوحة العرض تحتاج توضيح «لا توجد أحداث لها قياس زمني» بدل تفسير القيمة الفارغة بأنها صفر بالمئة.</p>
+
+<h2>انتقل إلى سجل APEX موثق دون خلط الأعمدة</h2>
+
+<p>يستخدم البوست الأصلي <code>APEX_WORKSPACE_ACTIVITY_LOG</code>. أما مثال التقرير التالي فيستخدم العرض الموثق بصورة منفصلة <code>APEX_ACTIVITY_LOG</code>: العمود <code>FLOW_ID</code> للتطبيق، و<code>STEP_ID</code> للصفحة، و<code>TIME_STAMP</code> لوقت التسجيل عند نهاية عرض الصفحة، و<code>ELAP</code> للمدة بالثواني. هذه الأسماء ليست بدائل تلقائية لأعمدة العرض الآخر. <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/creating-custom-activity-reports-using-apex_activity_log.html">مرجع أعمدة Oracle</a>.</p>
+
+<p>داخل مساحة عمل تطوير صحيحة، استبدل رقم التطبيق الافتراضي 9000 والتواريخ بقيم معملك. شغّل SELECT في SQL Workshop أو استخدمه مصدرًا لتقرير. يجب أن يكون التسجيل مفعّلًا وأن تكون بيانات الفترة ما زالت محفوظة. يجمع الاستعلام كل الأحداث المتاحة لكل صفحة، ولا يدّعي أنها عمليات Approve.</p>
+
+<pre><code>with parameters as (
+    select 9000 as app_id,
+           date '2026-12-01' as from_date,
+           date '2026-12-02' as to_date
+      from dual
+)
+select l.step_id as page_id,
+       count(*) as logged_events,
+       count(l.elap) as timed_events,
+       count(*) - count(l.elap) as missing_timings,
+       round(avg(l.elap), 2) as avg_sec,
+       round(percentile_cont(0.95)
+             within group (order by l.elap), 2) as p95_cont_sec,
+       max(l.elap) as max_sec,
+       count(case when l.elap &gt; 5 then 1 end) as over_5_sec,
+       round(100 * count(case when l.elap &gt; 5 then 1 end)
+             / nullif(count(l.elap), 0), 2) as over_5_pct
+  from apex_activity_log l
+ cross join parameters p
+ where l.flow_id = p.app_id
+   and l.time_stamp &gt;= p.from_date
+   and l.time_stamp &lt; p.to_date
+ group by l.step_id
+ order by p95_cont_sec desc nulls last, page_id;
+</code></pre>
+
+<p>يشمل المجال نصف المفتوح يوم 1 ديسمبر ويستبعد 2 ديسمبر، فيمنع تكرار الحد الفاصل بين فترتين متجاورتين. القيم هنا من نوع Oracle DATE ولا تحمل منطقة زمنية؛ حدد مرجعية توقيت التسجيل قبل تسمية الفترة يوم عمل محليًا. عند المقارنة ثبّت الصفحة والعملية والإصدار وطبيعة الحمل. إذا جمعت الصفحة أحداث العرض والإرسال والتحديث الجزئي فقد تحتاج فصلها حتى تجيب النسبة عن سؤال محدد.</p>
+
+<p>لعمل تقرير خاص بعملية من <code>APEX_WORKSPACE_ACTIVITY_LOG</code>، افحص أعمدة الإصدار المثبت في APEX Views وأعد العملية في المعمل لتعرف قيمة الطلب ونوع الحدث المسجلين فعلًا. فلتر مثل <code>REQUEST_VALUE = 'APPROVE'</code> مناسب فقط إذا كان هذا هو العقد المسجل لذلك المسار. نص الزر ليس دليلًا على أن السجل يحتفظ بنفس القيمة. افصل عدد أحداث السجل عن عدد معرفات الأعمال وعدد المستخدمين.</p>
+
+<h2>فلتر ثلاثين يومًا لا يسترجع قياسات انتهى الاحتفاظ بها</h2>
+
+<p>يوثق APEX 24.2 فترة احتفاظ افتراضية أربعة عشر يومًا، مع إعدادات يتحكم فيها المسؤول. راجع الإعداد الفعلي وتغطية البيانات قبل إعلان مقارنة كاملة لثلاثين يومًا. غياب الصفوف قد يعني توقف التسجيل أو اختلاف النطاق أو انتهاء الاحتفاظ؛ لا يعني أن الأداء سريع. وقد لا يحتفظ الأرشيف الملخص بالتوزيع اللازم لإعادة حساب النسب الدقيقة. عند حفظ القياسات لفترة أطول، صمم النطاق والصلاحيات بعناية، ولا تعرض معرفات المستخدمين أو عناوين IP أو ملفات السجل الخام في تقارير عامة. <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/aeadm/configuring-and-deleting-logs-and-log-entries.html">دليل Oracle للاحتفاظ</a>.</p>
+
+<h2>استخدم المؤشر لاختيار الفحص التالي</h2>
+
+<p>لنفترض أن صفحة في معمل التطوير بطيئة. توضح Oracle استخراج <code>DEBUG_PAGE_VIEW_ID</code> من <code>APEX_WORKSPACE_ACTIVITY_LOG</code>. الأرقام التالية بدائل توضيحية للمعمل؛ لا يغيّر أي استعلام إعدادات Debug.</p>
+
+<pre><code>select view_timestamp,
+       application_id,
+       page_id,
+       debug_page_view_id
+  from apex_workspace_activity_log
+ where application_id = 9000
+   and page_id = 10
+ order by view_timestamp desc;
+</code></pre>
+
+<p>اختر السجل المطابق للوقت والعملية المقصودين، لا أحدث حدث تلقائيًا. اربط معرّف Debug غير الفارغ باسم <code>P_DEBUG_PAGE_VIEW_ID</code> في محرر يدعم المتغيرات المرتبطة، أو استبدله بالرقم الفعلي من معملك:</p>
+
+<pre><code>select message_timestamp,
+       message
+  from apex_debug_messages
+ where page_view_id = :P_DEBUG_PAGE_VIEW_ID
+ order by message_timestamp;
+</code></pre>
+
+<p>لا توجد رسائل Debug إلا إذا جرى التقاطها وما زالت محفوظة. راجع خطوات المعالجة الأبطأ، ثم افحص SQL أو الانتظار أو الاتصال الخارجي المرتبط بها. النسبة المئينية وحدها لا تشخّص السبب. تميز Oracle بين سجلات العرض والمعالجة وAJAX عند اختيار الحدث، وتحذر من أثر التسجيل التفصيلي على الأداء. <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/viewing-debug-messages.html">إرشادات Debug</a>.</p>
+
+<p>في مقارنة الإصدارات، احفظ حجم العينة وعدد القياسات الناقصة وعدد مرات تجاوز الحد وتعريف النسبة والفترة مع كل نتيجة. لا تحسب متوسط P95 اليومي لتسميه P95 الشهري؛ أعد الحساب من مجموعة القياسات الأصلية. ضع حجم العينة بجوار النتيجة خصوصًا عندما يكون صغيرًا. وإذا احتجت تطابقًا حسابيًا دقيقًا، تحقق هل يستبدل إعداد <code>APPROX_FOR_PERCENTILE</code> الحساب بنسخة تقريبية؛ لا تعدّل إعدادات المثيل لأجل مثال لوحة. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/APPROX_FOR_PERCENTILE.html">مرجع الإعداد</a>.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/creating-custom-activity-reports-using-apex_activity_log.html">Oracle APEX 24.2: APEX<em>ACTIVITY</em>LOG columns and application logging</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_CONT.html">Oracle Database 19c: PERCENTILE_CONT</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/PERCENTILE_DISC.html">Oracle Database 19c: PERCENTILE_DISC</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/COUNT.html">Oracle Database 19c: COUNT</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/viewing-debug-messages.html">Oracle APEX 24.2: Viewing Debug Messages</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/24.2/aeadm/configuring-and-deleting-logs-and-log-entries.html">Oracle APEX 24.2: Managing log intervals and retention</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/APPROX_FOR_PERCENTILE.html">Oracle Database 19c: APPROX<em>FOR</em>PERCENTILE</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7510589893044154369/">Original LinkedIn post by Karim El-Gezawy</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/measure-apex-latency-without-misreading-p95" target="_blank" rel="noopener noreferrer">Measure APEX Latency Without Misreading P95</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7510589893044154369/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>
