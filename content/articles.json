@@ -741,5 +741,20 @@
     "minutes": 6,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 53,
+    "slug": "ords-ports-diagnose-the-listener-before-the-database",
+    "title": "ORDS Ports: Diagnose the Listener Before the Database",
+    "titleAr": "منافذ ORDS: افحص المستمع قبل قاعدة البيانات",
+    "canonical": "https://karimelgezawy.hashnode.dev/ords-ports-diagnose-the-listener-before-the-database",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7506284018951192576/",
+    "category": "development",
+    "cover": "assets/covers/ords-ports-2026-12-05.png",
+    "excerpt": "افصل المنفذ العام عن مستمع ORDS، وافحص TCP وHTTP بمثال عملي وتحليل روابط بلا شبكة.",
+    "excerptEn": "Separate public routes from ORDS listeners, then inspect TCP and HTTP with a complete offline URL exercise.",
+    "minutes": 6,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]

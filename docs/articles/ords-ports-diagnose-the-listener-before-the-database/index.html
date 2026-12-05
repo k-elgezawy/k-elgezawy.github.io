@@ -1,0 +1,241 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="منافذ ORDS: افحص المستمع قبل قاعدة البيانات | كريم الجيزاوي" data-title-en="ORDS Ports: Diagnose the Listener Before the Database | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>منافذ ORDS: افحص المستمع قبل قاعدة البيانات | كريم الجيزاوي</title><meta name="description" content="افصل المنفذ العام عن مستمع ORDS، وافحص TCP وHTTP بمثال عملي وتحليل روابط بلا شبكة."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="منافذ ORDS: افحص المستمع قبل قاعدة البيانات | كريم الجيزاوي"><meta property="og:description" content="افصل المنفذ العام عن مستمع ORDS، وافحص TCP وHTTP بمثال عملي وتحليل روابط بلا شبكة."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/ords-ports-2026-12-05.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/ords-ports-diagnose-the-listener-before-the-database"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/ords-ports-diagnose-the-listener-before-the-database"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ORDS Ports: Diagnose the Listener Before the Database", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/ords-ports-diagnose-the-listener-before-the-database", "image": "https://k-elgezawy.github.io/assets/covers/ords-ports-2026-12-05.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="منافذ ORDS: افحص المستمع قبل قاعدة البيانات" data-en="ORDS Ports: Diagnose the Listener Before the Database">منافذ ORDS: افحص المستمع قبل قاعدة البيانات</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="6 دقائق قراءة" data-en="6 min read">6 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/ords-ports-2026-12-05.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/ords-ports-diagnose-the-listener-before-the-database" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>Changing ORDS from port 8080 to 9090 can fix a local collision and still leave the browser unable to reach the application. A port is only one part of the route: the listening interface, protocol, context path and any reverse proxy must agree too.</p>
+
+<p>This expands <a href="https://www.linkedin.com/feed/update/urn:li:activity:7506284018951192576/">my original explanation of ORDS ports</a> into a small diagnostic lab. The ORDS and network commands are examples, not commands executed against an Oracle environment for this article. The final URL-parsing exercise was run locally without network access.</p>
+
+<h2>Separate three connections</h2>
+
+<p>For a hypothetical deployment, the browser connects to <code>https://app.example/ords/</code> on port 443. A reverse proxy might forward that request to an ORDS HTTP listener on port 9090. ORDS then uses a separately configured database connection, perhaps on port 1521. These are three connections, not three spellings of the same port.</p>
+
+<p>The scheme matters. <code>http://app.example/ords/</code> implies port 80; it does not imply HTTPS merely because the host is a production server. The <code>/ords/</code> part is a path, not a TCP port. Changing the HTTP listener does not require changing the database listener.</p>
+
+<h2>Start with one isolated standalone configuration</h2>
+
+<p>This Windows PowerShell example uses ORDS 26.3's documented CLI settings. It assumes ORDS is on PATH and a separate local lab configuration already has a working connection to your own disposable development database. It is not an installation script. Keep that configuration separate from any shared or production instance, and preserve its previous settings before editing it.</p>
+
+<p>Use a lab where only HTTP is configured for this exercise; existing HTTPS and proxy settings require their own review. Stop the lab's previous ORDS process using its normal shutdown method before changing its listener. Then run:</p>
+
+<pre><code>$ordsLabConfig = 'C:\labs\ords-ports\config'
+if (-not (Test-Path -LiteralPath $ordsLabConfig -PathType Container)) {
+    throw 'Use an existing, separately provisioned local lab configuration.'
+}
+ords --config $ordsLabConfig config set standalone.binds 127.0.0.1
+if ($LASTEXITCODE -ne 0) { throw 'Bind configuration failed.' }
+ords --config $ordsLabConfig config set standalone.http.port 9090
+if ($LASTEXITCODE -ne 0) { throw 'Port configuration failed.' }
+ords --config $ordsLabConfig config set standalone.context.path /ords
+if ($LASTEXITCODE -ne 0) { throw 'Context configuration failed.' }
+ords --config $ordsLabConfig config list
+if ($LASTEXITCODE -ne 0) { throw 'Configuration review failed.' }
+ords --config $ordsLabConfig serve
+</code></pre>
+
+<p>The intended listener is <code>127.0.0.1:9090</code>, with context <code>/ords</code>. The foreground terminal remains occupied while serving. Check startup output as well as the configuration listing. <code>standalone.binds</code>, <code>standalone.http.port</code> and <code>standalone.context.path</code> are global settings for that configuration, not settings for just one APEX application. <a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">Oracle's setting reference</a>.</p>
+
+<p>Oracle documents a default bind address of <code>0.0.0.0</code>, which covers all IPv4 interfaces; this lab deliberately chooses loopback. A remote workstation cannot use its own <code>127.0.0.1</code> to reach this server. Similarly, loopback inside a container refers to that container, not automatically to its host.</p>
+
+<p>These standalone listener controls do not configure Tomcat or WebLogic connectors. Identify the deployment model before changing a setting. <a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/deploying-and-monitoring-oracle-rest-data-services.html">Oracle's deployment guide</a>.</p>
+
+<h2>Verify the listener before testing the application</h2>
+
+<p>In a second PowerShell terminal on the same lab computer:</p>
+
+<pre><code>Get-NetTCPConnection -LocalPort 9090 -State Listen |
+    Select-Object LocalAddress, LocalPort, State, OwningProcess
+</code></pre>
+
+<p>Look for the expected address, port and <code>Listen</code> state. <code>OwningProcess</code> identifies the process to inspect; do not assume every listener on 9090 is ORDS. If the query returns no matching object, inspect startup errors and the actual interface and port. A permissions or cmdlet error is a different result from “nothing is listening.” <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">Microsoft's reference</a>.</p>
+
+<p>If another program owns the address and port, choose an unused port for the lab or stop only the lab process you have identified. Changing database credentials, enlarging a pool or rebuilding an APEX page will not resolve that listening-socket conflict.</p>
+
+<h2>Then inspect the HTTP response</h2>
+
+<p>On Windows, use <code>curl.exe</code> explicitly so that Windows PowerShell's <code>curl</code> alias does not select a different command:</p>
+
+<pre><code>curl.exe --noproxy "*" --connect-timeout 3 --max-time 10 --silent --show-error --dump-header - --output NUL http://127.0.0.1:9090/ords/
+</code></pre>
+
+<p>This sends a GET only to the local lab, prints response headers, discards the response body and uses bounded timeouts. <code>--noproxy "*"</code> keeps this local diagnostic from using an environment-configured proxy. It does not change any system proxy setting. The command intentionally does not follow redirects, so inspect <code>Location</code> if present. <a href="https://curl.se/docs/manpage.html">curl's option reference</a>.</p>
+
+<p>A 301 or 302 can be a redirect to the actual entry point; a 404 can indicate the wrong context or resource; a 503 can point to an unavailable backend. A response proves that an HTTP server answered, not that it is the intended ORDS instance or that the application and database are healthy. Correlate it with the listener's process and ORDS startup/access logs. Test a known lab application path next. A TCP connection failure occurs earlier than these HTTP decisions.</p>
+
+<p>An unstyled APEX login page deserves a separate static-resource check. Oracle documents <code>standalone.static.path</code> for the matching APEX images directory and a separate static context, normally <code>/i</code>. Reaching <code>/ords/</code> alone does not prove that browser requests for scripts and styles reach the right files.</p>
+
+<h2>A complete offline exercise: which port is really in the URL?</h2>
+
+<p>Do not split a URL on every colon: schemes and IPv6 addresses also contain colons. Save this as <code>ports.cjs</code> and run <code>node ports.cjs</code>. It uses Node's built-in WHATWG URL parser and assertions; it never contacts any of the addresses.</p>
+
+<pre><code>const assert = require('node:assert/strict');
+const { URL } = require('node:url');
+
+const cases = [
+  ['http://localhost:9090/ords/', 9090],
+  ['http://localhost/ords/', 80],
+  ['https://app.example/ords/', 443],
+  ['https://app.example:443/ords/', 443],
+  ['http://[::1]:9090/ords/', 9090]
+];
+
+const rows = cases.map(([input, expectedPort]) =&gt; {
+  const u = new URL(input);
+  const defaults = { 'http:': 80, 'https:': 443 };
+  if (!(u.protocol in defaults)) throw new Error('HTTP(S) only');
+  const effectivePort = u.port ? Number(u.port) : defaults[u.protocol];
+  assert.equal(effectivePort, expectedPort);
+  return {
+    input,
+    hostname: u.hostname,
+    effectivePort,
+    path: u.pathname,
+    origin: u.origin
+  };
+});
+
+assert.equal(rows[2].origin, rows[3].origin);
+assert.notEqual(rows[0].origin, rows[1].origin);
+console.table(rows);
+console.log('5 port checks and 2 origin checks passed; no network requests.');
+</code></pre>
+
+<p>Expected effective ports, in order: 9090, 80, 443, 443, 9090. The third and fourth URLs have the same origin: an explicit default HTTPS port normalizes to the default. The first two have different origins despite the same hostname. The run ends with the seven-check success message shown in the code. <a href="https://nodejs.org/api/url.html#urlport">Node's URL reference</a>.</p>
+
+<p>The parser cannot tell you which address DNS resolves to, whether an IPv4 or IPv6 socket exists, or whether a proxy forwards traffic correctly. URL correctness and network reachability are separate checks.</p>
+
+<h2>Keep the public route and internal listener distinct</h2>
+
+<p>With a reverse proxy, changing the backend port also requires reviewing the proxy's upstream target, reachability and health-check path. Inspect redirects for an unintended internal hostname, port or scheme. If the proxy and ORDS are on different computers, an ORDS loopback bind cannot be reached by that proxy; use an intentionally restricted network design instead of copying this local-only setting.</p>
+
+<p>The boundary also needs correct TLS handling and trusted forwarding metadata. Do not treat a forwarded header from an arbitrary client as proof that the original request used HTTPS. A complete production proxy configuration depends on that deployment's trust boundaries and is beyond this local lab.</p>
+
+<p>The practical troubleshooting order is URL and scheme, listening process, HTTP response, then application/database behavior. Record the ORDS version, configuration directory and startup command with the result: a correct settings file is not evidence that the running process used that file. Moving a port is a routing change, not a substitute for authentication, authorization or transport protection.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">Oracle ORDS 26.3: standalone settings and their scope</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/deploying-and-monitoring-oracle-rest-data-services.html">Oracle ORDS 26.3: serve commands and deployment models</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">Microsoft: Get-NetTCPConnection</a></li>
+<li><a href="https://curl.se/docs/manpage.html">curl: command-line options</a></li>
+<li><a href="https://nodejs.org/api/url.html#urlport">Node.js: URL port and origin</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7506284018951192576/">Original LinkedIn post by Karim El-Gezawy</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد يحل نقل ORDS من المنفذ 8080 إلى 9090 تعارضًا محليًا، ومع ذلك يظل المتصفح عاجزًا عن الوصول للتطبيق. المنفذ جزء واحد من المسار؛ يجب أن تتوافق معه واجهة الاستماع والبروتوكول ومسار الخدمة وأي Reverse Proxy موجود.</p>
+
+<p>يوسّع هذا الدليل <a href="https://www.linkedin.com/feed/update/urn:li:activity:7506284018951192576/">بوستي الأصلي عن منافذ ORDS</a> إلى معمل تشخيص صغير. أوامر ORDS والشبكة أمثلة لم تُنفذ على بيئة Oracle لهذا المقال. أما تمرين تحليل الروابط الأخير فنُفذ محليًا دون أي اتصال شبكي.</p>
+
+<h2>افصل بين ثلاثة اتصالات</h2>
+
+<p>في تصميم افتراضي، يتصل المتصفح بـ<code>https://app.example/ords/</code> على المنفذ 443. قد يمرر Reverse Proxy الطلب إلى مستمع HTTP الخاص بـORDS على 9090. ثم يستخدم ORDS اتصال قاعدة بيانات مستقل الإعداد، ربما على 1521. هذه ثلاثة اتصالات، وليست ثلاثة أسماء لنفس المنفذ.</p>
+
+<p>البروتوكول مهم: الرابط <code>http://app.example/ords/</code> يفترض المنفذ 80، ولا يتحول إلى HTTPS لمجرد أن السيرفر للإنتاج. والجزء <code>/ords/</code> مسار وليس منفذ TCP. تغيير مستمع HTTP لا يتطلب تغيير مستمع قاعدة البيانات.</p>
+
+<h2>ابدأ بإعداد Standalone معزول</h2>
+
+<p>يستخدم المثال التالي Windows PowerShell وإعدادات CLI الموثقة في ORDS 26.3. يفترض وجود ORDS في PATH وتهيئة معمل محلي مستقلة تتصل بالفعل بقاعدة تطوير تخصك ويمكن الاستغناء عنها. ليس سكربت تثبيت. افصل التهيئة عن أي مثيل مشترك أو إنتاجي، واحفظ إعداداتها السابقة قبل تعديلها.</p>
+
+<p>استخدم معملًا مجهزًا بـHTTP فقط لهذا التمرين؛ إعدادات HTTPS وProxy الموجودة تحتاج مراجعة مستقلة. أوقف عملية ORDS السابقة الخاصة بالمعمل بطريقة الإيقاف المعتادة قبل تغيير المستمع. ثم نفّذ:</p>
+
+<pre><code>$ordsLabConfig = 'C:\labs\ords-ports\config'
+if (-not (Test-Path -LiteralPath $ordsLabConfig -PathType Container)) {
+    throw 'Use an existing, separately provisioned local lab configuration.'
+}
+ords --config $ordsLabConfig config set standalone.binds 127.0.0.1
+if ($LASTEXITCODE -ne 0) { throw 'Bind configuration failed.' }
+ords --config $ordsLabConfig config set standalone.http.port 9090
+if ($LASTEXITCODE -ne 0) { throw 'Port configuration failed.' }
+ords --config $ordsLabConfig config set standalone.context.path /ords
+if ($LASTEXITCODE -ne 0) { throw 'Context configuration failed.' }
+ords --config $ordsLabConfig config list
+if ($LASTEXITCODE -ne 0) { throw 'Configuration review failed.' }
+ords --config $ordsLabConfig serve
+</code></pre>
+
+<p>الهدف هو الاستماع على <code>127.0.0.1:9090</code> بمسار <code>/ords</code>. تبقى نافذة الطرفية مشغولة أثناء التشغيل. راجع مخرجات بدء الخدمة بجوار قائمة الإعدادات. الخصائص <code>standalone.binds</code> و<code>standalone.http.port</code> و<code>standalone.context.path</code> عامة لهذه التهيئة، وليست خاصة بتطبيق APEX واحد. <a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">مرجع إعدادات Oracle</a>.</p>
+
+<p>توثق Oracle عنوان استماع افتراضيًا <code>0.0.0.0</code> يغطي كل واجهات IPv4؛ اخترنا loopback عمدًا للمعمل. لا يستطيع جهاز آخر الوصول لهذا السيرفر باستعمال <code>127.0.0.1</code> الخاص به. وبالمثل، loopback داخل حاوية يشير لتلك الحاوية، ولا يشير تلقائيًا للجهاز المضيف.</p>
+
+<p>إعدادات المستمع الخاصة بـStandalone لا تضبط Connectors في Tomcat أو WebLogic. حدد طريقة النشر قبل تعديل الإعداد. <a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/deploying-and-monitoring-oracle-rest-data-services.html">دليل نشر Oracle</a>.</p>
+
+<h2>تحقق من المستمع قبل اختبار التطبيق</h2>
+
+<p>في نافذة PowerShell ثانية على جهاز المعمل نفسه:</p>
+
+<pre><code>Get-NetTCPConnection -LocalPort 9090 -State Listen |
+    Select-Object LocalAddress, LocalPort, State, OwningProcess
+</code></pre>
+
+<p>ابحث عن العنوان والمنفذ المتوقعين وحالة <code>Listen</code>. يحدد <code>OwningProcess</code> العملية التي تراجعها؛ ليس كل مستمع على 9090 هو ORDS. إذا لم يظهر كائن مطابق، افحص أخطاء البدء والعنوان والمنفذ الفعليين. خطأ الصلاحيات أو غياب الأمر نفسه نتيجة مختلفة عن عدم وجود مستمع. <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">مرجع Microsoft</a>.</p>
+
+<p>إذا احتل برنامج آخر العنوان والمنفذ، اختر منفذًا غير مستخدم للمعمل أو أوقف فقط عملية المعمل التي تعرف هويتها. تغيير بيانات دخول قاعدة البيانات أو تكبير Connection Pool أو إعادة بناء صفحة APEX لن يحل تعارض Socket الاستماع.</p>
+
+<h2>افحص رد HTTP بعد ذلك</h2>
+
+<p>على Windows استخدم <code>curl.exe</code> صراحةً حتى لا يختار Windows PowerShell أمرًا مختلفًا بسبب الاسم المستعار <code>curl</code>:</p>
+
+<pre><code>curl.exe --noproxy "*" --connect-timeout 3 --max-time 10 --silent --show-error --dump-header - --output NUL http://127.0.0.1:9090/ords/
+</code></pre>
+
+<p>يرسل الأمر GET إلى المعمل المحلي فقط، ويعرض ترويسات الرد ويتجاهل محتواه مع مهلات محدودة. يمنع <code>--noproxy "*"</code> هذا الفحص المحلي من المرور عبر Proxy محدد في متغيرات البيئة، دون تعديل إعداد Proxy للنظام. لا يتبع الأمر التحويلات عمدًا؛ راجع <code>Location</code> إن ظهر. <a href="https://curl.se/docs/manpage.html">مرجع خيارات curl</a>.</p>
+
+<p>قد يكون 301 أو302 تحويلًا لمدخل التطبيق؛ وقد يشير 404 لمسار خدمة أو مورد غير صحيح، و503 إلى جهة خلفية غير متاحة. الرد يثبت أن خادم HTTP أجاب، ولا يثبت أنه مثيل ORDS المقصود أو أن التطبيق وقاعدة البيانات سليمَان. طابقه مع العملية المالكة للمستمع وسجلات بدء ORDS والوصول، ثم اختبر مسار تطبيق معلوم في المعمل. فشل اتصال TCP يقع قبل قرارات HTTP هذه.</p>
+
+<p>إذا ظهرت صفحة دخول APEX دون التنسيق المتوقع، افحص الملفات الثابتة بصورة مستقلة. توثق Oracle الخاصية <code>standalone.static.path</code> لمجلد صور إصدار APEX المطابق، ومسارًا مستقلًا للملفات الثابتة يكون عادة <code>/i</code>. الوصول إلى <code>/ords/</code> لا يثبت وصول طلبات JavaScript وCSS إلى الملفات الصحيحة.</p>
+
+<h2>تمرين كامل بلا شبكة: ما المنفذ الفعلي في الرابط؟</h2>
+
+<p>لا تقسّم الرابط عند كل نقطتين؛ البروتوكول وعناوين IPv6 يحتويان نقطتين أيضًا. احفظ المثال باسم <code>ports.cjs</code> وشغّل <code>node ports.cjs</code>. يستخدم محلل WHATWG URL ودوال تحقق مدمجة في Node، ولا يتصل بأي عنوان مذكور.</p>
+
+<pre><code>const assert = require('node:assert/strict');
+const { URL } = require('node:url');
+
+const cases = [
+  ['http://localhost:9090/ords/', 9090],
+  ['http://localhost/ords/', 80],
+  ['https://app.example/ords/', 443],
+  ['https://app.example:443/ords/', 443],
+  ['http://[::1]:9090/ords/', 9090]
+];
+
+const rows = cases.map(([input, expectedPort]) =&gt; {
+  const u = new URL(input);
+  const defaults = { 'http:': 80, 'https:': 443 };
+  if (!(u.protocol in defaults)) throw new Error('HTTP(S) only');
+  const effectivePort = u.port ? Number(u.port) : defaults[u.protocol];
+  assert.equal(effectivePort, expectedPort);
+  return {
+    input,
+    hostname: u.hostname,
+    effectivePort,
+    path: u.pathname,
+    origin: u.origin
+  };
+});
+
+assert.equal(rows[2].origin, rows[3].origin);
+assert.notEqual(rows[0].origin, rows[1].origin);
+console.table(rows);
+console.log('5 port checks and 2 origin checks passed; no network requests.');
+</code></pre>
+
+<p>المنافذ المتوقعة بالترتيب: 9090 و80 و443 و443 و9090. الرابطان الثالث والرابع لهما نفس origin؛ يُطبّع منفذ HTTPS الافتراضي المكتوب صراحة إلى القيمة الافتراضية. أما أول رابطين فلهما origin مختلف رغم تطابق اسم المضيف. ينتهي التنفيذ برسالة نجاح الفحوص السبعة الموجودة في الكود. <a href="https://nodejs.org/api/url.html#urlport">مرجع URL في Node</a>.</p>
+
+<p>لا يخبرك المحلل بعنوان DNS الفعلي، أو وجود Socket يعمل بـIPv4 أوIPv6، أو نجاح تمرير Proxy للطلب. صحة صياغة الرابط وقابلية الوصول الشبكي فحصان منفصلان.</p>
+
+<h2>افصل المسار العام عن المستمع الداخلي</h2>
+
+<p>عند استخدام Reverse Proxy، يتطلب تغيير منفذ الجهة الخلفية مراجعة عنوان upstream وقابلية الوصول ومسار Health Check. افحص التحويلات بحثًا عن اسم مضيف أو منفذ أو بروتوكول داخلي ظهر للمستخدم دون قصد. إذا كان Proxy وORDS على جهازين مختلفين، فلن يصل Proxy إلى مستمع loopback على جهاز ORDS؛ استخدم تصميم شبكة مقيدًا ومدروسًا بدل نسخ إعداد المعمل المحلي كما هو.</p>
+
+<p>تحتاج هذه الحدود أيضًا إلى التعامل الصحيح مع TLS وبيانات التمرير الموثوقة. ترويسة forwarded يرسلها عميل عشوائي ليست دليلًا على أن الطلب الأصلي جاء عبر HTTPS. إعداد Proxy إنتاجي كامل يعتمد على حدود الثقة الخاصة بتلك البيئة، ويتجاوز هذا المعمل المحلي.</p>
+
+<p>ترتيب التشخيص العملي: الرابط والبروتوكول، ثم العملية المستمعة، ثم رد HTTP، وأخيرًا سلوك التطبيق وقاعدة البيانات. سجّل إصدار ORDS ومجلد التهيئة وأمر البدء مع النتيجة؛ صحة ملف إعداد لا تثبت أن العملية العاملة استخدمته. نقل المنفذ تعديل توجيه، وليس بديلًا عن المصادقة أو الصلاحيات أو حماية الاتصال.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">Oracle ORDS 26.3: standalone settings and their scope</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/deploying-and-monitoring-oracle-rest-data-services.html">Oracle ORDS 26.3: serve commands and deployment models</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">Microsoft: Get-NetTCPConnection</a></li>
+<li><a href="https://curl.se/docs/manpage.html">curl: command-line options</a></li>
+<li><a href="https://nodejs.org/api/url.html#urlport">Node.js: URL port and origin</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7506284018951192576/">Original LinkedIn post by Karim El-Gezawy</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/ords-ports-diagnose-the-listener-before-the-database" target="_blank" rel="noopener noreferrer">ORDS Ports: Diagnose the Listener Before the Database</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7506284018951192576/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>
