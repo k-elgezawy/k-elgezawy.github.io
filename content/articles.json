@@ -756,5 +756,20 @@
     "minutes": 6,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 54,
+    "slug": "before-increasing-the-pool-separate-queue-wait-from-service-time",
+    "title": "Before Increasing the Pool: Separate Queue Wait from Service Time",
+    "titleAr": "قبل تكبير Connection Pool: افصل زمن الانتظار عن زمن التنفيذ",
+    "canonical": "https://karimelgezawy.hashnode.dev/before-increasing-the-pool-separate-queue-wait-from-service-time",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7508782519882805248/",
+    "category": "development",
+    "cover": "assets/covers/pool-wait-2026-12-06.png",
+    "excerpt": "افهم انتظار الاتصال وزمن الاحتفاظ به قبل زيادة السعة، مع نموذج كامل يعمل دون قاعدة بيانات.",
+    "excerptEn": "Separate connection wait from service time using a complete offline queue model and Oracle pool-setting references.",
+    "minutes": 8,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]

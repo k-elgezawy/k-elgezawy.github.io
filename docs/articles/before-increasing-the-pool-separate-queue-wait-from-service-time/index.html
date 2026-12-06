@@ -1,0 +1,199 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="قبل تكبير Connection Pool: افصل زمن الانتظار عن زمن التنفيذ | كريم الجيزاوي" data-title-en="Before Increasing the Pool: Separate Queue Wait from Service Time | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>قبل تكبير Connection Pool: افصل زمن الانتظار عن زمن التنفيذ | كريم الجيزاوي</title><meta name="description" content="افهم انتظار الاتصال وزمن الاحتفاظ به قبل زيادة السعة، مع نموذج كامل يعمل دون قاعدة بيانات."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="قبل تكبير Connection Pool: افصل زمن الانتظار عن زمن التنفيذ | كريم الجيزاوي"><meta property="og:description" content="افهم انتظار الاتصال وزمن الاحتفاظ به قبل زيادة السعة، مع نموذج كامل يعمل دون قاعدة بيانات."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/pool-wait-2026-12-06.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/before-increasing-the-pool-separate-queue-wait-from-service-time"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/before-increasing-the-pool-separate-queue-wait-from-service-time"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Before Increasing the Pool: Separate Queue Wait from Service Time", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/before-increasing-the-pool-separate-queue-wait-from-service-time", "image": "https://k-elgezawy.github.io/assets/covers/pool-wait-2026-12-06.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="قبل تكبير Connection Pool: افصل زمن الانتظار عن زمن التنفيذ" data-en="Before Increasing the Pool: Separate Queue Wait from Service Time">قبل تكبير Connection Pool: افصل زمن الانتظار عن زمن التنفيذ</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="8 دقائق قراءة" data-en="8 min read">8 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/pool-wait-2026-12-06.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/before-increasing-the-pool-separate-queue-wait-from-service-time" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>A request can spend most of its life waiting for a database connection, even when its SQL is relatively short. Adding application replicas can multiply the number of connections competing for the same database. A useful investigation separates waiting, holding a connection, and doing useful work before changing capacity.</p>
+
+<p>This extends my original LinkedIn post about locating the bottleneck before scaling. The exercise below uses invented jobs and no database. It demonstrates queue arithmetic, not the capacity of an Oracle installation.</p>
+
+<h2>First separate the clocks</h2>
+
+<p>For a single sequential borrow-and-return interval, record these boundaries: request received; connection acquisition started; connection acquired; connection returned; response finished. Acquisition wait is the interval between the middle two acquisition events. Hold time runs from acquisition to return. Total response time also includes work before and after the connection. Multiple borrows, asynchronous work and overlapping spans need a trace rather than adding overlapping durations.</p>
+
+<p>Measure SQL spans and external calls inside the hold interval. A connection held while waiting for a remote service is unavailable to another borrower even if no SQL is running. Conversely, high database CPU does not by itself identify which statement is responsible. Correlate application spans with appropriately authorized database diagnostics; keep credentials and personal data out of traces.</p>
+
+<h2>What the Oracle settings actually control</h2>
+
+<p>In Oracle UCP 19c, <code>setInitialPoolSize</code> controls connections created at initialization; <code>setMinPoolSize</code> is a maintenance floor, not an instruction to immediately pre-create that many; <code>setMaxPoolSize</code> caps available plus borrowed connections. When all connections at the maximum are borrowed, another connection must return before one is available. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/jjucp/controlling-pool-size.html">Oracle UCP reference</a></p>
+
+<p>ORDS 26.3 exposes pool-specific <code>jdbc.InitialLimit</code>, <code>jdbc.MinLimit</code> and <code>jdbc.MaxLimit</code>, documented with defaults 0, 2 and 10 respectively. Inspect the effective configuration for the actual pool and deployment version; a generic UCP default is not an ORDS default. <code>jdbc.statementTimeout</code> concerns statements, not the complete HTTP request budget. <a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">ORDS configuration reference</a></p>
+
+<h2>A complete offline experiment</h2>
+
+<p>Requirements: Node.js 22 or later; no packages, server or credentials. Save the following as <code>pool-wait.cjs</code>. It models 20 jobs arriving together at time zero, FIFO scheduling, identical service duration and a fixed number of slots. Time is calculated; the program does not sleep or open connections.</p>
+
+<pre><code>const assert = require('node:assert/strict');
+
+function simulate(slots, serviceMs) {
+  if (!Number.isInteger(slots) || slots &lt; 1 || serviceMs &lt;= 0) {
+    throw new RangeError('Use positive capacity and service time');
+  }
+  const availableAt = Array(slots).fill(0);
+  const jobs = Array.from({ length: 20 }, (_, id) =&gt; {
+    const arrival = 0;
+    let slot = 0;
+    for (let i = 1; i &lt; slots; i++) {
+      if (availableAt[i] &lt; availableAt[slot]) slot = i;
+    }
+    const start = Math.max(arrival, availableAt[slot]);
+    const finish = start + serviceMs;
+    availableAt[slot] = finish;
+    return { id, wait: start - arrival, response: finish - arrival, finish };
+  });
+  const mean = key =&gt; jobs.reduce((sum, job) =&gt; sum + job[key], 0) / jobs.length;
+  return {
+    slots, serviceMs, completed: jobs.length,
+    finishMs: Math.max(...jobs.map(job =&gt; job.finish)),
+    meanWaitMs: mean('wait'), meanResponseMs: mean('response')
+  };
+}
+
+const results = [simulate(2, 1000), simulate(4, 1000), simulate(2, 250)];
+assert.deepEqual(results.map(r =&gt; [r.finishMs, r.meanWaitMs, r.meanResponseMs]), [
+  [10000, 4500, 5500],
+  [5000, 2000, 3000],
+  [2500, 1125, 1375]
+]);
+assert.ok(results.every(r =&gt; r.completed === 20));
+assert.throws(() =&gt; simulate(0, 1000), RangeError);
+console.table(results);
+console.log('3 scenario checks, completion check, invalid-capacity check passed.');
+</code></pre>
+
+<p>Run from the directory containing that file:</p>
+
+<pre><code>node pool-wait.cjs
+</code></pre>
+
+<p>The expected columns are <code>slots</code>, <code>serviceMs</code>, <code>completed</code>, <code>finishMs</code>, <code>meanWaitMs</code> and <code>meanResponseMs</code>:</p>
+
+<ul>
+<li>2 slots, 1000 ms service: 20 completed; final finish 10000 ms; mean wait 4500 ms; mean response 5500 ms.</li>
+<li>4 slots, 1000 ms service: 20 completed; final finish 5000 ms; mean wait 2000 ms; mean response 3000 ms.</li>
+<li>2 slots, 250 ms service: 20 completed; final finish 2500 ms; mean wait 1125 ms; mean response 1375 ms.</li>
+</ul>
+
+<p>The program checks all three result triples, completed-job counts and rejection of zero capacity. These assertions passed in the local offline run. No Oracle or ORDS workload was executed.</p>
+
+<p>Check the first case by hand: ten batches start at 0, 1000, through 9000 ms, with two jobs in each batch. Their mean wait is 4500 ms. Adding the fixed 1000 ms service gives 5500 ms response. This is a finite burst; dividing 20 completions by the final finish gives a batch completion rate, not a measured steady-state production throughput.</p>
+
+<h2>Why the faster model does not justify a bigger pool</h2>
+
+<p>The four-slot scenario assumes service time stays at 1000 ms. A real database may have more CPU contention, lock waits or I/O pressure when additional sessions execute concurrently. That invalidates this assumption. The shorter-service scenario instead explores reducing how long a scarce slot is occupied. It does not promise a fourfold real-world speedup.</p>
+
+<p>The model also omits connection creation, heterogeneous queries, cancellations, timeouts, retries, finite queue limits and failed jobs. Invalid zero capacity is rejected rather than silently producing an endless queue. If your workload has these behaviors, extend the model explicitly or use a controlled workload test with realistic distributions and failure accounting.</p>
+
+<h2>Turn the model into a measured decision</h2>
+
+<p>First group timings by route and outcome. Record acquisition wait, hold time, SQL duration, total latency, in-flight requests, successful completions and timeouts during the same observation window. Include slow and failed requests; a fast average among survivors can hide overload. Distinguish a cold start from an already initialized pool.</p>
+
+<p>Next inventory every application replica and pool targeting the database. For an invented deployment of three replicas each capped at ten connections, the configured ceiling is thirty for that one pool across those replicas. This is neither the observed session count nor the complete database connection budget: other pools, jobs and applications add their own demand.</p>
+
+<p>If acquisition wait dominates while hold time remains stable and the database has headroom, a bounded concurrency experiment may be justified. If hold time grows as concurrency grows, investigate the SQL, locking or resource contention before increasing the ceiling again. If an external call occupies the connection unnecessarily, review transaction boundaries and correctness before shortening the hold interval.</p>
+
+<p>Finally define separate acquisition, statement and end-to-end deadlines. A statement deadline cannot bound time spent waiting before a statement starts. Retrying timed-out work can add load; whether retry is safe depends on transaction outcome and idempotency. Change one variable in a controlled environment and compare successful throughput, latency distribution and errors together. A pool size is a limit to validate, not a diagnosis.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/jjucp/controlling-pool-size.html">Oracle UCP 19c: controlling pool size</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">ORDS 26.3: configuration settings</a></li>
+<li><a href="https://nodejs.org/api/assert.html">Node.js: strict assertions</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7508782519882805248/">Original LinkedIn post</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد يقضي الطلب معظم وقته منتظرًا اتصالًا بقاعدة البيانات، رغم أن SQL نفسه قصير نسبيًا. وزيادة نسخ خادم التطبيق قد تضاعف الاتصالات المتنافسة على قاعدة البيانات نفسها. لذلك ابدأ بفصل زمن الانتظار عن زمن الاحتفاظ بالاتصال وعن العمل الفعلي قبل تغيير السعة.</p>
+
+<p>هذا المقال توسع في منشوري الأصلي على LinkedIn عن تحديد عنق الزجاجة قبل زيادة الموارد. المثال التالي يستخدم مهام افتراضية دون قاعدة بيانات؛ يشرح حساب الانتظار ولا يقيس سعة أي بيئة Oracle.</p>
+
+<h2>افصل الساعات أولًا</h2>
+
+<p>لفترة واحدة متتابعة من استعارة الاتصال إلى إرجاعه، سجّل اللحظات التالية: استقبال الطلب، بدء طلب الاتصال، استلام الاتصال، إرجاع الاتصال، انتهاء الرد. زمن اكتساب الاتصال هو الفرق بين بدء طلبه واستلامه. وزمن الاحتفاظ به يبدأ عند استلامه وينتهي عند إرجاعه. إجمالي الرد يشمل أيضًا العمل السابق واللاحق. عند تعدد الاستعارات أو العمل غير المتزامن أو تداخل الفترات، استخدم trace بدل جمع مدد متداخلة.</p>
+
+<p>قس زمن SQL والاستدعاءات الخارجية داخل فترة الاحتفاظ بالاتصال. الاتصال المحجوز أثناء انتظار خدمة خارجية لا يكون متاحًا لطلب آخر، حتى لو لم ينفذ SQL في تلك اللحظة. كذلك ارتفاع CPU لقاعدة البيانات وحده لا يحدد الاستعلام المسؤول. اربط تتبع التطبيق بتشخيص قاعدة البيانات المسموح به، دون تسجيل كلمات مرور أو بيانات شخصية.</p>
+
+<h2>ما الذي تتحكم فيه إعدادات Oracle؟</h2>
+
+<p>في UCP 19c تحدد <code>setInitialPoolSize</code> الاتصالات المنشأة عند التهيئة، و<code>setMinPoolSize</code> حدًا تحاول المجموعة المحافظة عليه، وليس إنشاء العدد فورًا. وتضع <code>setMaxPoolSize</code> سقفًا لمجموع الاتصالات المتاحة والمستعارة. عند استعارة كل الاتصالات حتى السقف، يجب إرجاع اتصال ليصبح أحدها متاحًا. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/jjucp/controlling-pool-size.html">مرجع UCP</a></p>
+
+<p>وفي ORDS 26.3 توجد إعدادات خاصة بكل pool: <code>jdbc.InitialLimit</code> و<code>jdbc.MinLimit</code> و<code>jdbc.MaxLimit</code>، وقيمها الافتراضية الموثقة 0 و2 و10 بالترتيب. راجع الإعداد الفعلي للـpool والإصدار المستخدم، ولا تنقل افتراضيات UCP العامة إلى ORDS. أما <code>jdbc.statementTimeout</code> فيخص العبارات وليس ميزانية طلب HTTP بالكامل. <a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">مرجع إعدادات ORDS</a></p>
+
+<h2>تجربة كاملة تعمل دون اتصال</h2>
+
+<p>المتطلبات: Node.js 22 أو أحدث، بلا باكدجات أو خادم أو بيانات دخول. احفظ الكود التالي باسم <code>pool-wait.cjs</code>. يمثل 20 مهمة تصل معًا عند الزمن صفر، بترتيب FIFO وزمن خدمة متساوٍ وعدد خانات ثابت. يحسب البرنامج الزمن حسابيًا، ولا ينتظر فعليًا ولا يفتح اتصالات.</p>
+
+<pre><code>const assert = require('node:assert/strict');
+
+function simulate(slots, serviceMs) {
+  if (!Number.isInteger(slots) || slots &lt; 1 || serviceMs &lt;= 0) {
+    throw new RangeError('Use positive capacity and service time');
+  }
+  const availableAt = Array(slots).fill(0);
+  const jobs = Array.from({ length: 20 }, (_, id) =&gt; {
+    const arrival = 0;
+    let slot = 0;
+    for (let i = 1; i &lt; slots; i++) {
+      if (availableAt[i] &lt; availableAt[slot]) slot = i;
+    }
+    const start = Math.max(arrival, availableAt[slot]);
+    const finish = start + serviceMs;
+    availableAt[slot] = finish;
+    return { id, wait: start - arrival, response: finish - arrival, finish };
+  });
+  const mean = key =&gt; jobs.reduce((sum, job) =&gt; sum + job[key], 0) / jobs.length;
+  return {
+    slots, serviceMs, completed: jobs.length,
+    finishMs: Math.max(...jobs.map(job =&gt; job.finish)),
+    meanWaitMs: mean('wait'), meanResponseMs: mean('response')
+  };
+}
+
+const results = [simulate(2, 1000), simulate(4, 1000), simulate(2, 250)];
+assert.deepEqual(results.map(r =&gt; [r.finishMs, r.meanWaitMs, r.meanResponseMs]), [
+  [10000, 4500, 5500],
+  [5000, 2000, 3000],
+  [2500, 1125, 1375]
+]);
+assert.ok(results.every(r =&gt; r.completed === 20));
+assert.throws(() =&gt; simulate(0, 1000), RangeError);
+console.table(results);
+console.log('3 scenario checks, completion check, invalid-capacity check passed.');
+</code></pre>
+
+<p>شغله من المجلد الذي يحتوي الملف:</p>
+
+<pre><code>node pool-wait.cjs
+</code></pre>
+
+<p>الأعمدة المتوقعة هي <code>slots</code> و<code>serviceMs</code> و<code>completed</code> و<code>finishMs</code> و<code>meanWaitMs</code> و<code>meanResponseMs</code>:</p>
+
+<ul>
+<li>خانتان وزمن خدمة 1000 مللي ثانية: اكتملت 20 مهمة، وآخر انتهاء عند 10000، ومتوسط الانتظار 4500، ومتوسط الرد 5500 مللي ثانية.</li>
+<li>أربع خانات وزمن خدمة 1000: اكتملت 20 مهمة، وآخر انتهاء عند 5000، ومتوسط الانتظار 2000، ومتوسط الرد 3000 مللي ثانية.</li>
+<li>خانتان وزمن خدمة 250: اكتملت 20 مهمة، وآخر انتهاء عند 2500، ومتوسط الانتظار 1125، ومتوسط الرد 1375 مللي ثانية.</li>
+</ul>
+
+<p>يفحص البرنامج ثلاثيات النتائج للحالات الثلاث وعدد المهام المكتملة ورفض السعة صفر. نجحت هذه الفحوص في التشغيل المحلي دون اتصال. لم يُنفّذ حمل عمل على Oracle أو ORDS.</p>
+
+<p>للمراجعة اليدوية للحالة الأولى: تبدأ عشر دفعات عند 0 ثم 1000 وصولًا إلى 9000 مللي ثانية، وفي كل دفعة مهمتان. متوسط الانتظار 4500، وإضافة زمن الخدمة الثابت 1000 تعطي متوسط رد 5500. هذه دفعة محدودة وليست حالة مستقرة؛ قسمة عدد المهام على زمن آخر انتهاء تعطي معدل إنجاز الدفعة، لا قياس throughput مستقر لبيئة حقيقية.</p>
+
+<h2>لماذا لا تبرر النتيجة الأسرع تكبير الـpool؟</h2>
+
+<p>تفترض حالة الأربع خانات بقاء زمن الخدمة 1000 مللي ثانية. لكن قاعدة البيانات الفعلية قد تتعرض لتنافس أكبر على CPU أو انتظار أقفال أو ضغط I/O مع زيادة الجلسات المتزامنة؛ عندها يسقط هذا الافتراض. أما حالة تقليل زمن الخدمة فتستكشف تقليل مدة إشغال المورد النادر، ولا تعد بتحسن حقيقي أربعة أضعاف.</p>
+
+<p>النموذج لا يشمل إنشاء الاتصالات، واختلاف الاستعلامات، والإلغاء، والمهل، وإعادة المحاولات، وحدود طابور الانتظار، وفشل المهام. ويرفض السعة صفر بدل إنتاج انتظار لا ينتهي. إذا كانت هذه السلوكيات جزءًا من تطبيقك، أضفها للنموذج بوضوح أو نفّذ اختبارًا مضبوطًا بتوزيعات واقعية وحساب الفشل أيضًا.</p>
+
+<h2>حوّل الفكرة إلى قرار مبني على القياس</h2>
+
+<p>ابدأ بتجميع الأزمنة حسب المسار والنتيجة. سجّل انتظار اكتساب الاتصال، ومدة الاحتفاظ به، وزمن SQL، وإجمالي الرد، والطلبات الجارية، والإنجازات الناجحة، والمهل المنتهية في نافذة الرصد نفسها. ضم الطلبات البطيئة والفاشلة؛ متوسط سريع للناجين وحدهم قد يخفي الحمل الزائد. وافصل بدء التشغيل البارد عن pool تمت تهيئته بالفعل.</p>
+
+<p>احصر بعد ذلك نسخ التطبيق ومجموعات الاتصال المستهدفة لقاعدة البيانات. في مثال افتراضي من ثلاث نسخ، سقف كل منها عشرة اتصالات، يكون مجموع السقوف ثلاثين لهذه المجموعة عبر النسخ الثلاث. هذا ليس عدد الجلسات المرصود ولا الميزانية الكاملة لاتصالات قاعدة البيانات؛ توجد مجموعات ووظائف وتطبيقات أخرى تضيف طلبها.</p>
+
+<p>إذا غلب انتظار الاتصال وبقي زمن الاحتفاظ ثابتًا وكانت قاعدة البيانات تتحمل المزيد، فقد تستحق زيادة محدودة للتزامن تجربة مضبوطة. وإذا ازداد زمن الاحتفاظ مع زيادة التزامن، فافحص SQL والأقفال والتنافس على الموارد قبل رفع السقف مرة أخرى. وإذا كان استدعاء خارجي يحتجز الاتصال دون ضرورة، فراجع حدود المعاملة وصحة السلوك قبل تقصير مدة الاحتفاظ.</p>
+
+<p>وأخيرًا حدد مهلًا منفصلة لاكتساب الاتصال وتنفيذ العبارة والطلب الكامل. مهلة العبارة لا تحد وقت الانتظار قبل بدء العبارة. وإعادة محاولة الطلب المنتهي بمهلة قد تزيد الضغط، كما أن أمانها يعتمد على نتيجة المعاملة وكون العملية قابلة للتكرار دون أثر إضافي. غيّر متغيرًا واحدًا في بيئة مضبوطة، وقارن الإنجاز الناجح وتوزيع الأزمنة والأخطاء معًا. حجم الـpool حد يحتاج تحققًا، وليس تشخيصًا.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/jjucp/controlling-pool-size.html">Oracle UCP 19c: controlling pool size</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/ordig/about-REST-configuration-files.html">ORDS 26.3: configuration settings</a></li>
+<li><a href="https://nodejs.org/api/assert.html">Node.js: strict assertions</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7508782519882805248/">Original LinkedIn post</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/before-increasing-the-pool-separate-queue-wait-from-service-time" target="_blank" rel="noopener noreferrer">Before Increasing the Pool: Separate Queue Wait from Service Time</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7508782519882805248/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>
