@@ -771,5 +771,20 @@
     "minutes": 8,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 55,
+    "slug": "ords-access-tokens-test-the-client-credentials-contract",
+    "title": "ORDS Access Tokens: Test the Client Credentials Contract",
+    "titleAr": "توكن ORDS: اختبر عقد Client Credentials قبل إرسال الأسرار",
+    "canonical": "https://karimelgezawy.hashnode.dev/ords-access-tokens-test-the-client-credentials-contract",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7506290089006915584/",
+    "category": "development",
+    "cover": "assets/covers/ords-token-2026-12-08.png",
+    "excerpt": "ابنِ طلب إصدار التوكن وافحص الاستجابة بأربعة عشر اختبارًا محليًا، مع فهم حدود الهوية والصلاحية.",
+    "excerptEn": "Build and validate an ORDS token contract with fourteen offline checks, official references and clear authorization boundaries.",
+    "minutes": 8,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
