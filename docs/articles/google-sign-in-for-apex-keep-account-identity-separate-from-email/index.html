@@ -1,0 +1,199 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="تسجيل Google في APEX: افصل هوية الحساب عن البريد | كريم الجيزاوي" data-title-en="Google Sign-In for APEX: Keep Account Identity Separate from Email | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>تسجيل Google في APEX: افصل هوية الحساب عن البريد | كريم الجيزاوي</title><meta name="description" content="اربط تسجيل Google بحساب محلي ثابت، مع مثال SQL كامل لتغيير البريد والمزود والحساب الموقوف."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="تسجيل Google في APEX: افصل هوية الحساب عن البريد | كريم الجيزاوي"><meta property="og:description" content="اربط تسجيل Google بحساب محلي ثابت، مع مثال SQL كامل لتغيير البريد والمزود والحساب الموقوف."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/google-identity-2026-12-09.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/google-sign-in-for-apex-keep-account-identity-separate-from-email"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/google-sign-in-for-apex-keep-account-identity-separate-from-email"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Google Sign-In for APEX: Keep Account Identity Separate from Email", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/google-sign-in-for-apex-keep-account-identity-separate-from-email", "image": "https://k-elgezawy.github.io/assets/covers/google-identity-2026-12-09.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="تسجيل Google في APEX: افصل هوية الحساب عن البريد" data-en="Google Sign-In for APEX: Keep Account Identity Separate from Email">تسجيل Google في APEX: افصل هوية الحساب عن البريد</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="8 دقائق قراءة" data-en="8 min read">8 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/google-identity-2026-12-09.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/google-sign-in-for-apex-keep-account-identity-separate-from-email" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>“Sign in with Google” can work perfectly while your application links the person to the wrong local account. The risky step is often the mapping after authentication: treating a changeable email address as a permanent account key, or automatically granting access to every successful sign-in.</p>
+
+<p>This expands my original LinkedIn post about Google authentication in Oracle APEX. The focus here is a reviewable sign-in design and a complete synthetic SQL exercise. It does not register a Google application, change a live authentication scheme or claim a completed login test.</p>
+
+<h2>Start with the supported integration</h2>
+
+<p>For an APEX 26.2 lab, use Shared Components → Authentication Schemes → Create → Social Sign-In; select Google and the credential store holding the provider client ID and secret. Set Scope to <code>email,profile</code> if needed; APEX adds <code>openid</code>. A documented Username expression is <code>#sub# (#APEX_AUTH_NAME#)</code>; preserve case. Register the exact public callback URL with the provider. Oracle's example is <code>https://www.example.com/apex/apex_authentication.callback</code>, with <code>callback2</code> as another documented option. Confirm your deployment path rather than copying that example. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/social-sign-in.html">Oracle setup reference</a></p>
+
+<p>Keep the secret server-side, separate development and production registrations, and check the provider's current consent and test-user requirements. A successful redirect is only one acceptance check. This built-in route is an alternative to implementing the custom flow mentioned in my original post.</p>
+
+<h2>Choose a stable identity key</h2>
+
+<p>Google documents <code>sub</code> as the stable account identifier; email can change and should not be the account-linking key. An email-domain suffix is also not a Google Workspace membership test: Google documents the <code>hd</code> claim for that purpose. <a href="https://developers.google.com/identity/openid-connect/openid-connect">Google's identity guidance</a></p>
+
+<p>Across providers, retain issuer plus subject as the identity key. OpenID Connect defines this combination as the stable identifier, while values such as email and preferred username do not offer the same guarantee. Preserve the subject exactly. <a href="https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability">OpenID Connect claim stability</a></p>
+
+<p>Choose a trusted internal provider identifier at your validated integration boundary. Google documents two issuer spellings; any mapping to a canonical provider value must be explicit and provider-specific. Do not normalize arbitrary issuer URLs into an accepted provider. Do not accept issuer, subject or roles from a page item as proof of identity.</p>
+
+<h2>A complete mapping exercise</h2>
+
+<p>Run this single query in an Oracle Database 19c or later development SQL editor. It reads synthetic rows from <code>DUAL</code>, creates no tables and changes no business data. The <code>demo-sub-*</code> values are invented identifiers, not real Google accounts or tokens.</p>
+
+<p>The samples represent identity attributes <strong>after</strong> a trusted authentication component has validated them. The query itself does not validate an ID token, contact Google or establish an APEX session.</p>
+
+<pre><code>with identity_map (issuer, subject_key, local_user_id, enabled) as (
+  select 'https://accounts.google.com', 'demo-sub-a', 101, 'Y' from dual
+  union all
+  select 'https://accounts.google.com', 'demo-sub-b', 202, 'N' from dual
+), identity_samples (case_id, issuer, subject_key, email) as (
+  select 1, 'https://accounts.google.com', 'demo-sub-a',
+         'old@example.test' from dual
+  union all
+  select 2, 'https://accounts.google.com', 'demo-sub-a',
+         'new@example.test' from dual
+  union all
+  select 3, 'https://accounts.google.com', 'demo-sub-b',
+         'new@example.test' from dual
+  union all
+  select 4, 'https://other.example.test', 'demo-sub-a',
+         'new@example.test' from dual
+  union all
+  select 5, 'https://accounts.google.com', 'demo-sub-c',
+         'new@example.test' from dual
+)
+select s.case_id,
+       s.email,
+       m.local_user_id,
+       case when m.enabled = 'Y' then 'ALLOW'
+            else 'DENY' end as account_gate
+  from identity_samples s
+  left join identity_map m
+    on m.issuer = s.issuer
+   and m.subject_key = s.subject_key
+ order by s.case_id;
+</code></pre>
+
+<p>Expected rows, ordered by <code>CASE_ID</code>:</p>
+
+<ul>
+<li>1: <code>old@example.test</code>, local user 101, <code>ALLOW</code>.</li>
+<li>2: <code>new@example.test</code>, local user 101, <code>ALLOW</code>.</li>
+<li>3: <code>new@example.test</code>, local user 202, <code>DENY</code>.</li>
+<li>4: <code>new@example.test</code>, null local user, <code>DENY</code>.</li>
+<li>5: <code>new@example.test</code>, null local user, <code>DENY</code>.</li>
+</ul>
+
+<p>Cases 1 and 2 model the same subject before and after an email change. Case 3 has the same email as case 2 but a different, disabled local account. Case 4 deliberately changes the issuer while keeping the subject text. Case 5 has an unregistered subject. None should borrow another person's permissions through matching email text.</p>
+
+<p>The <code>LEFT JOIN</code> keeps unrecognized identities visible for the deny decision. Moving <code>m.enabled = 'Y'</code> into a WHERE filter would hide the rejected cases rather than show the complete result. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Joins.html">Oracle join reference</a></p>
+
+<h2>Verify the result and challenge the join</h2>
+
+<p>Check that five rows return: exactly two <code>ALLOW</code> and three <code>DENY</code>, with both email snapshots still linked to 101. In a disposable copy of the query, remove only the issuer condition. Case 4 should incorrectly map to 101 and become <code>ALLOW</code>; that deliberate defect demonstrates why the provider is part of the key. Restore the condition afterward.</p>
+
+<p>The expected row tuples and the deliberate broken-join result were checked separately in an in-memory SQLite exercise with a one-row <code>DUAL</code> stand-in. The Oracle SQL and the APEX/Google login were <strong>not</strong> executed. That local relational check is not an Oracle compatibility or authentication test.</p>
+
+<h2>Connect the model to application authorization</h2>
+
+<p><code>ALLOW</code> here means only “this identity maps to an enabled local account.” It is not permission to view every record, approve a request or administer the application. Apply server-side authorization at the relevant application components and business operations, with record access checked independently.</p>
+
+<p>In a real registry, enforce a unique non-null provider/subject pair and a valid local-user reference. Choose comparison semantics that preserve the identifier's case; test the actual column collation. Keep profile fields separate from identity keys. More than one external identity may deliberately map to one local account, but linking them requires a controlled, verified process; a matching email alone is insufficient.</p>
+
+<p>Because the example username includes the scheme name, review account mappings before renaming that scheme.</p>
+
+<h2>Acceptance cases beyond the happy path</h2>
+
+<p>Test an approved account, an unknown account, a locally disabled account and an account whose profile email changed. Also test callback mismatch, cancelled consent, expired application session and sign-out behavior. Confirm direct access to a protected page and operation is denied when local authorization fails.</p>
+
+<p>Use the supported authentication component for protocol validation; decoding a JWT payload is not validation. Signing out of APEX and signing out of the provider are separate behaviors to verify. Request only profile attributes needed by the application, and keep tokens and secrets out of browser code, screenshots and diagnostic logs. A reliable integration keeps provider authentication, local account linking and business permissions independently testable.</p>
+
+<h2>References</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/social-sign-in.html">Oracle APEX 26.2: Social Sign-In</a></li>
+<li><a href="https://developers.google.com/identity/openid-connect/openid-connect">Google: OpenID Connect and identity claims</a></li>
+<li><a href="https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability">OpenID Connect Core: claim stability</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Joins.html">Oracle Database 19c: joins</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7473134843032289281/">Original LinkedIn post</a></li>
+</ul>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد يعمل «تسجيل الدخول بحساب Google» بنجاح كامل، بينما يربط التطبيق الشخص بحساب محلي خاطئ. الخطوة الخطرة كثيرًا ما تكون الربط بعد المصادقة: التعامل مع بريد قابل للتغيير كمفتاح دائم، أو السماح لكل من نجح تسجيل دخوله بالوصول.</p>
+
+<p>هذا توسع في منشوري الأصلي على LinkedIn عن Google Authentication داخل Oracle APEX. التركيز هنا على تصميم قابل للمراجعة ومثال SQL كامل ببيانات افتراضية. لا يسجل المقال تطبيقًا لدى Google ولا يغير نظام دخول فعليًا ولا يدّعي تنفيذ اختبار دخول مكتمل.</p>
+
+<h2>ابدأ بالتكامل المدعوم</h2>
+
+<p>في معمل APEX 26.2 انتقل إلى Shared Components → Authentication Schemes → Create → Social Sign-In، واختر Google ومخزن بيانات العميل وسره. استخدم Scope بقيمة <code>email,profile</code> عند الحاجة؛ يضيف APEX قيمة <code>openid</code>. من تعبيرات Username الموثقة <code>#sub# (#APEX_AUTH_NAME#)</code>، مع الحفاظ على الحالة. سجل رابط callback العام المطابق لدى المزود. مثال Oracle هو <code>https://www.example.com/apex/apex_authentication.callback</code>، ويوجد بديل موثق <code>callback2</code>. تحقق من مسار بيئتك قبل نسخه. <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/social-sign-in.html">مرجع الإعداد</a></p>
+
+<p>احتفظ بالسر على الخادم، وافصل تسجيلات التطوير عن الإنتاج، وراجع متطلبات موافقة المستخدم وحسابات الاختبار الحالية لدى المزود. نجاح التحويل فحص قبول واحد فقط. هذا المسار الجاهز بديل لتنفيذ المسار المخصص المذكور في منشوري الأصلي.</p>
+
+<h2>اختر مفتاح هوية ثابتًا</h2>
+
+<p>توثق Google قيمة <code>sub</code> كمعرف الحساب الثابت؛ يمكن تغيير البريد ولا يصلح مفتاحًا لربط الحساب. كما أن لاحقة نطاق البريد ليست اختبار عضوية Google Workspace؛ توثق Google استخدام <code>hd</code> لهذا الغرض. <a href="https://developers.google.com/identity/openid-connect/openid-connect">دليل هوية Google</a></p>
+
+<p>وعند تعدد المزودين، احتفظ بالمصدر issuer مع subject كمفتاح للهوية. يعرّف OpenID Connect هذا الزوج كمعرف ثابت، بينما لا يضمن ذلك للبريد أو اسم المستخدم المفضل. حافظ على subject كما ورد تمامًا. <a href="https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability">ثبات claims في OpenID Connect</a></p>
+
+<p>اختر معرف مزود داخليًا موثوقًا عند حد التكامل الذي تحقق من الهوية. توثق Google صيغتين للـissuer؛ وأي تحويل إلى قيمة موحدة يجب أن يكون صريحًا وخاصًا بهذا المزود. لا تحول روابط issuer عشوائية إلى اسم مزود مقبول، ولا تقبل issuer أو subject أو أدوارًا من عنصر صفحة كدليل هوية.</p>
+
+<h2>مثال كامل لربط الحسابات</h2>
+
+<p>شغل الاستعلام الواحد التالي في محرر SQL تطوير على Oracle Database 19c أو أحدث. يقرأ صفوفًا افتراضية من <code>DUAL</code>، ولا ينشئ جداول ولا يغير بيانات العمل. قيم <code>demo-sub-*</code> معرفات مخترعة، وليست حسابات Google أو توكنات حقيقية.</p>
+
+<p>تمثل العينات صفات هوية <strong>بعد</strong> أن تحقق منها مكون مصادقة موثوق. الاستعلام نفسه لا يفحص ID Token ولا يتصل بـGoogle ولا ينشئ جلسة APEX.</p>
+
+<pre><code>with identity_map (issuer, subject_key, local_user_id, enabled) as (
+  select 'https://accounts.google.com', 'demo-sub-a', 101, 'Y' from dual
+  union all
+  select 'https://accounts.google.com', 'demo-sub-b', 202, 'N' from dual
+), identity_samples (case_id, issuer, subject_key, email) as (
+  select 1, 'https://accounts.google.com', 'demo-sub-a',
+         'old@example.test' from dual
+  union all
+  select 2, 'https://accounts.google.com', 'demo-sub-a',
+         'new@example.test' from dual
+  union all
+  select 3, 'https://accounts.google.com', 'demo-sub-b',
+         'new@example.test' from dual
+  union all
+  select 4, 'https://other.example.test', 'demo-sub-a',
+         'new@example.test' from dual
+  union all
+  select 5, 'https://accounts.google.com', 'demo-sub-c',
+         'new@example.test' from dual
+)
+select s.case_id,
+       s.email,
+       m.local_user_id,
+       case when m.enabled = 'Y' then 'ALLOW'
+            else 'DENY' end as account_gate
+  from identity_samples s
+  left join identity_map m
+    on m.issuer = s.issuer
+   and m.subject_key = s.subject_key
+ order by s.case_id;
+</code></pre>
+
+<p>الصفوف المتوقعة حسب <code>CASE_ID</code>:</p>
+
+<ul>
+<li>1: البريد <code>old@example.test</code>، والمستخدم المحلي 101، والقرار <code>ALLOW</code>.</li>
+<li>2: البريد <code>new@example.test</code>، والمستخدم المحلي 101، والقرار <code>ALLOW</code>.</li>
+<li>3: البريد <code>new@example.test</code>، والمستخدم المحلي 202، والقرار <code>DENY</code>.</li>
+<li>4: البريد <code>new@example.test</code>، والمستخدم المحلي null، والقرار <code>DENY</code>.</li>
+<li>5: البريد <code>new@example.test</code>، والمستخدم المحلي null، والقرار <code>DENY</code>.</li>
+</ul>
+
+<p>تمثل الحالتان 1 و2 الهوية نفسها قبل تغيير البريد وبعده. وتحمل الحالة 3 البريد نفسه للحالة 2، لكن مع هوية أخرى وحساب محلي موقوف. تغير الحالة 4 المصدر عمدًا مع الاحتفاظ بنص subject نفسه، وتستخدم الحالة 5 subject غير مسجل. يجب ألا تستعير أي منها صلاحية شخص آخر بسبب تطابق البريد.</p>
+
+<p>يبقي <code>LEFT JOIN</code> الهويات غير المعروفة ظاهرة لاتخاذ قرار الرفض. نقل <code>m.enabled = 'Y'</code> إلى شرط WHERE يخفي الحالات المرفوضة بدل عرض النتائج كاملة. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Joins.html">مرجع Oracle للربط</a></p>
+
+<h2>راجع النتائج واختبر شرط الربط</h2>
+
+<p>تحقق من رجوع خمسة صفوف: حالتان <code>ALLOW</code> وثلاث <code>DENY</code>، وارتباط عنواني البريد في الحالتين الأولى والثانية بالمستخدم 101. في نسخة تجريبية من الاستعلام، احذف شرط issuer وحده؛ يفترض أن ترتبط الحالة 4 خطأً بالمستخدم 101 وتصبح <code>ALLOW</code>. هذا العيب المتعمد يوضح سبب إدراج المزود ضمن المفتاح. أعد الشرط بعد التجربة.</p>
+
+<p>رُوجعت الصفوف المتوقعة ونتيجة الربط المعيب بصورة منفصلة باستخدام SQLite في الذاكرة مع بديل <code>DUAL</code> من صف واحد. <strong>لم يُنفذ</strong> SQL على Oracle أو تسجيل الدخول عبر APEX وGoogle. فحص العلاقات المحلي ليس اختبار توافق Oracle أو اختبار مصادقة.</p>
+
+<h2>صِل النموذج بصلاحيات التطبيق</h2>
+
+<p>تعني <code>ALLOW</code> هنا فقط «هذه الهوية مرتبطة بحساب محلي مفعّل». لا تعني السماح بعرض كل السجلات أو الموافقة على طلب أو إدارة التطبيق. طبق الصلاحيات على الخادم عند مكونات التطبيق وعمليات العمل ذات الصلة، وافحص الوصول إلى السجل بصورة مستقلة.</p>
+
+<p>في السجل الفعلي، افرض تفرد زوج المزود وsubject وعدم كونهما null، مع مرجع صحيح للمستخدم المحلي. اختر قواعد مقارنة تحافظ على حالة المعرف، واختبر collation الأعمدة الفعلية. افصل بيانات الملف الشخصي عن مفاتيح الهوية. يمكن تصميم ربط أكثر من هوية خارجية بحساب محلي واحد، لكن ذلك يحتاج مسار ربط مضبوطًا ومتحققًا منه؛ تطابق البريد وحده لا يكفي.</p>
+
+<p>لأن اسم المستخدم في المثال يتضمن اسم الـscheme، راجع ربط الحسابات قبل إعادة تسميتها.</p>
+
+<h2>حالات قبول تتجاوز السيناريو السليم</h2>
+
+<p>اختبر حسابًا معتمدًا، وآخر غير معروف، وحسابًا موقوفًا محليًا، وحسابًا تغير بريده. واختبر عدم تطابق callback وإلغاء الموافقة وانتهاء جلسة التطبيق وسلوك تسجيل الخروج. تأكد من رفض فتح الصفحة المحمية وتنفيذ العملية مباشرة عند فشل الصلاحية المحلية.</p>
+
+<p>استخدم مكون المصادقة المدعوم للتحقق من البروتوكول؛ فك محتوى JWT ليس تحققًا منه. والخروج من APEX والخروج من مزود الهوية سلوكان منفصلان يحتاجان تحققًا. اطلب صفات الملف الشخصي التي يحتاجها التطبيق فقط، وأبعد التوكنات والأسرار عن كود المتصفح والصور والسجلات التشخيصية. التكامل الموثوق يجعل مصادقة المزود وربط الحساب المحلي وصلاحيات العمل قابلة للاختبار كلًا على حدة.</p>
+
+<h2>المراجع</h2>
+
+<ul>
+<li><a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/social-sign-in.html">Oracle APEX 26.2: Social Sign-In</a></li>
+<li><a href="https://developers.google.com/identity/openid-connect/openid-connect">Google: OpenID Connect and identity claims</a></li>
+<li><a href="https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability">OpenID Connect Core: claim stability</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Joins.html">Oracle Database 19c: joins</a></li>
+<li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7473134843032289281/">Original LinkedIn post</a></li>
+</ul>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/google-sign-in-for-apex-keep-account-identity-separate-from-email" target="_blank" rel="noopener noreferrer">Google Sign-In for APEX: Keep Account Identity Separate from Email</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7473134843032289281/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>

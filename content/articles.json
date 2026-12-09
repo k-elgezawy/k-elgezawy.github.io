@@ -786,5 +786,20 @@
     "minutes": 8,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 56,
+    "slug": "google-sign-in-for-apex-keep-account-identity-separate-from-email",
+    "title": "Google Sign-In for APEX: Keep Account Identity Separate from Email",
+    "titleAr": "تسجيل Google في APEX: افصل هوية الحساب عن البريد",
+    "canonical": "https://karimelgezawy.hashnode.dev/google-sign-in-for-apex-keep-account-identity-separate-from-email",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7473134843032289281/",
+    "category": "development",
+    "cover": "assets/covers/google-identity-2026-12-09.png",
+    "excerpt": "اربط تسجيل Google بحساب محلي ثابت، مع مثال SQL كامل لتغيير البريد والمزود والحساب الموقوف.",
+    "excerptEn": "Map Google sign-in to stable local accounts with a complete SQL exercise covering email changes, provider boundaries and disabled users.",
+    "minutes": 8,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
