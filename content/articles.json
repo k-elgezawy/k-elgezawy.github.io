@@ -801,5 +801,20 @@
     "minutes": 8,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 57,
+    "slug": "apex-mail-attachments-queue-a-complete-message-then-verify-delivery",
+    "title": "APEX Mail Attachments: Queue a Complete Message, Then Verify Delivery",
+    "titleAr": "مرفقات بريد APEX: جهّز الرسالة كاملة ثم تحقق من التوصيل",
+    "canonical": "https://karimelgezawy.hashnode.dev/apex-mail-attachments-queue-a-complete-message-then-verify-delivery",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7459482488831365120/",
+    "category": "development",
+    "cover": "assets/covers/mail-attachments-2026-12-13.png",
+    "excerpt": "مثال PL/SQL كامل لمرفق CSV، مع فصل تجهيز الرسالة عن طابور الإرسال والتسليم إلى SMTP والتحقق من الوارد.",
+    "excerptEn": "Compose a CSV attachment with complete PL/SQL, then distinguish the mail queue, SMTP handoff and controlled inbox checks.",
+    "minutes": 8,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]

@@ -1,0 +1,151 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="مرفقات بريد APEX: جهّز الرسالة كاملة ثم تحقق من التوصيل | كريم الجيزاوي" data-title-en="APEX Mail Attachments: Queue a Complete Message, Then Verify Delivery | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>مرفقات بريد APEX: جهّز الرسالة كاملة ثم تحقق من التوصيل | كريم الجيزاوي</title><meta name="description" content="مثال PL/SQL كامل لمرفق CSV، مع فصل تجهيز الرسالة عن طابور الإرسال والتسليم إلى SMTP والتحقق من الوارد."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="مرفقات بريد APEX: جهّز الرسالة كاملة ثم تحقق من التوصيل | كريم الجيزاوي"><meta property="og:description" content="مثال PL/SQL كامل لمرفق CSV، مع فصل تجهيز الرسالة عن طابور الإرسال والتسليم إلى SMTP والتحقق من الوارد."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/mail-attachments-2026-12-13.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/apex-mail-attachments-queue-a-complete-message-then-verify-delivery"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/apex-mail-attachments-queue-a-complete-message-then-verify-delivery"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "APEX Mail Attachments: Queue a Complete Message, Then Verify Delivery", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/apex-mail-attachments-queue-a-complete-message-then-verify-delivery", "image": "https://k-elgezawy.github.io/assets/covers/mail-attachments-2026-12-13.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="مرفقات بريد APEX: جهّز الرسالة كاملة ثم تحقق من التوصيل" data-en="APEX Mail Attachments: Queue a Complete Message, Then Verify Delivery">مرفقات بريد APEX: جهّز الرسالة كاملة ثم تحقق من التوصيل</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="8 دقائق قراءة" data-en="8 min read">8 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/mail-attachments-2026-12-13.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/apex-mail-attachments-queue-a-complete-message-then-verify-delivery" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>An email can have a valid message ID and still never reach an inbox. An attachment can also be missing even though the code that creates the message succeeds. A useful implementation distinguishes <strong>composition, queueing, SMTP handoff and recipient delivery</strong>.</p>
+
+<p>This extends <a href="https://www.linkedin.com/feed/update/urn:li:activity:7459482488831365120/">my original post about APEX email attachments</a> into a small, inspectable exercise. The example targets the <strong>Oracle APEX 26.2 API</strong> and uses synthetic CSV data. The PL/SQL and mail delivery were <strong>not executed against Oracle</strong>; the expected CSV fixture was checked separately offline.</p>
+
+<h2>Prepare a mail laboratory</h2>
+
+<p>Use a dedicated APEX workspace named <code>MAIL_LAB</code>, with its parsing schema mapped to that workspace. An administrator must configure the instance mail service and the required network access. Use an approved sender and a recipient mailbox you control. Replace the two <code>example.com</code> addresses before running; they are placeholders, not a delivery test. See <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/sending-email-from-an-application.html">Oracle's application email setup</a>.</p>
+
+<p>For an Autonomous Database deployment using OCI Email Delivery, follow its <a href="https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/apex-send-email.html">specific configuration guide</a>, including approved senders and applicable service limits. Do not copy SMTP credentials into application code. Keep the configured security and sending limits in place.</p>
+
+<p>Run the following as a <strong>SQLcl script in that isolated workspace-mapped schema</strong>, with no unrelated uncommitted work. Outside an APEX request, <code>APEX_UTIL.SET_WORKSPACE</code> establishes the workspace context. This is not a Page Designer process: omit SQLcl commands and let the application's transaction policy own commits when adapting it to a page. Oracle describes the <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/APEX_MAIL.html">outside-application context requirements</a>.</p>
+
+<h2>A complete message with a generated attachment</h2>
+
+<p>The declared <code>CLOB</code> selects the text attachment overload. A small generated CSV needs no uploaded file, application table, template or temporary LOB management. The same <code>l_mail_id</code> connects the attachment to the message. Oracle documents the <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/SEND-Function-Signature-1.html">SEND function</a> and the <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/ADD_ATTACHMENT-Procedure-Signature-2.html">CLOB attachment overload</a>.</p>
+
+<pre><code>set serveroutput on
+declare
+  l_mail_id number;
+  l_csv clob := 'item_id,qty' || chr(13) || chr(10)
+             || '101,2' || chr(13) || chr(10)
+             || '102,3' || chr(13) || chr(10);
+begin
+  apex_util.set_workspace(p_workspace =&gt; 'MAIL_LAB');
+  l_mail_id := apex_mail.send(
+    p_to   =&gt; 'recipient@example.com',
+    p_from =&gt; 'sender@example.com',
+    p_subj =&gt; 'Attachment lab: two items',
+    p_body =&gt; 'The attached CSV contains two synthetic items.');
+  apex_mail.add_attachment(
+    p_mail_id    =&gt; l_mail_id,
+    p_attachment =&gt; l_csv,
+    p_filename   =&gt; 'items.csv',
+    p_mime_type  =&gt; 'text/csv');
+  commit;
+  dbms_output.put_line('QUEUED_MAIL_ID=' || l_mail_id);
+end;
+/
+</code></pre>
+
+<p>The script deliberately commits <strong>after</strong> composing the message and adding its attachment. The commit belongs to this standalone mail-only exercise; embedding it in a reusable business package could also commit the caller's other changes. A successful run is expected to print <code>QUEUED_MAIL_ID=</code> followed by the generated numeric identifier. Its actual value is environment dependent.</p>
+
+<h2>Verify three different outcomes</h2>
+
+<p>First, inspect the message in the APEX mail queue or mail log in the correct workspace/administrative context. Locate this test by its subject and recipient, and retain the returned identifier for correlation. A background sender may already have processed it, so absence from the queue alone is not failure. Oracle installs the <code>ORACLE_APEX_MAIL_QUEUE</code> background job; see <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/APEX_MAIL.html">APEX_MAIL</a>.</p>
+
+<p>Second, inspect SMTP handoff independently. <code>APEX_MAIL_LOG</code> records successfully submitted messages. That is evidence of submission to the gateway, not proof that a person received or opened the message. If approved for your isolated test environment, a mail operator can request queue processing with this separate SQLcl block:</p>
+
+<pre><code>begin
+  apex_mail.push_queue;
+end;
+/
+</code></pre>
+
+<p><code>PUSH_QUEUE</code> processes queued mail, <strong>not just the ID from this example</strong>. Its legacy hostname and port arguments are ignored; instance configuration controls the gateway. Avoid using it as a per-click delivery guarantee. See <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/PUSH_QUEUE-Procedure.html">Oracle's PUSH_QUEUE reference</a>.</p>
+
+<p>Third, check the controlled inbox, including spam handling, and open <code>items.csv</code>. The expected logical content is:</p>
+
+<pre><code>item_id,qty
+101,2
+102,3
+</code></pre>
+
+<p>There must be one header, two data rows, item IDs 101 and 102, and a quantity total of 5. The fixture uses CRLF row endings, including a final CRLF. Compare the received file's content, not merely its name. This verifies the small ASCII fixture; it does not establish encoding behavior for every character set or mail client.</p>
+
+<h2>Failures worth testing before release</h2>
+
+<ul>
+<li><strong>Binary file treated as text:</strong> use a <code>BLOB</code> variable for PDF/image bytes and the <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/ADD_ATTACHMENT-Procedure-Signature-1.html">BLOB overload</a>; changing only the MIME type does not turn CSV into an Excel workbook. If loading an existing file, resolve exactly the intended file and validate access before composing the message. A zero-row attachment loop must not silently mean “send without the required document.”</li>
+<li><strong>Body grows into one long line:</strong> Oracle's SEND documentation imposes a 1,000-character line constraint. Insert suitable line breaks in text and HTML bodies; the sample body is intentionally short. If using both <code>p_body</code> and <code>p_body_html</code>, keep their types consistent. See <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/SEND-Function-Signature-1.html">SEND usage notes</a>.</li>
+<li><strong>Connection validation succeeds but mail is absent:</strong> an administrator's <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/VALIDATE_EMAIL_CONFIG-Procedure.html">VALIDATE<em>EMAIL</em>CONFIG</a> checks connectivity and raises configuration-related errors. It does not validate your CSV, recipient authorization or inbox placement. Check these separately.</li>
+<li><strong>User retries after a timeout:</strong> calling <code>SEND</code> again creates another message. Preserve the first outcome and inspect it before resending. For business notifications, design a separate notification/outbox record keyed by the business event and recipient; define retry and duplicate-handling rules. This example does not implement exactly-once delivery.</li>
+</ul>
+
+<p>A production adaptation also needs recipient authorization, attachment size policy, operational monitoring and controlled retries. Start with the small fixture, verify each boundary, then substitute an authorized document source. A returned ID is the beginning of that evidence chain.</p>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><p>قد تحصل على رقم رسالة صحيح، ومع ذلك لا يصل البريد إلى صندوق الوارد. وقد تنجح عملية إنشاء الرسالة رغم غياب المرفق المطلوب. التنفيذ الواضح يميز بين <strong>تجهيز الرسالة، ووضعها في الطابور، وتسليمها إلى بوابة SMTP، ووصولها إلى المستلم</strong>.</p>
+
+<p>هذا امتداد <a href="https://www.linkedin.com/feed/update/urn:li:activity:7459482488831365120/">لبوستي الأصلي عن مرفقات البريد في APEX</a> بمثال صغير يمكن فحصه. نعتمد <strong>واجهة Oracle APEX 26.2</strong> وبيانات CSV افتراضية. <strong>لم يُنفذ PL/SQL أو إرسال البريد على Oracle</strong>؛ جرت مراجعة محتوى ملف CSV المتوقع بصورة مستقلة محليًا.</p>
+
+<h2>جهّز بيئة بريد تجريبية</h2>
+
+<p>استخدم Workspace منفصلة باسم <code>MAIL_LAB</code>، واربط بها الـParsing Schema التي ستشغّل السكربت. يجهز المسؤول خدمة البريد على مستوى الـInstance والوصول الشبكي اللازم. اختر مرسلًا مسموحًا وصندوق استقبال تتحكم فيه. استبدل عنواني <code>example.com</code> قبل التشغيل؛ هما قيمتان توضيحيتان وليسا اختبار توصيل. راجع <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/sending-email-from-an-application.html">إعداد البريد في توثيق Oracle</a>.</p>
+
+<p>إذا كان التطبيق على Autonomous Database ويستخدم OCI Email Delivery، اتبع <a href="https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/apex-send-email.html">دليل البيئة المخصص</a>، بما يشمل المرسلين المعتمدين وحدود الخدمة. لا تنسخ بيانات SMTP السرية إلى كود التطبيق، وحافظ على إعدادات الأمان وحدود الإرسال.</p>
+
+<p>شغّل المثال <strong>كسكربت SQLcl داخل الـSchema المعزولة المرتبطة بالـWorkspace</strong>، دون أعمال أخرى غير مثبتة في الجلسة. خارج طلب APEX، تضبط <code>APEX_UTIL.SET_WORKSPACE</code> سياق الـWorkspace. المثال ليس Process في Page Designer: عند نقله إلى صفحة، احذف أوامر SQLcl واترك قرار الـCommit لسياسة معاملات التطبيق. توضح Oracle <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/APEX_MAIL.html">شروط الاستدعاء خارج التطبيق</a>.</p>
+
+<h2>رسالة كاملة ومرفق يتم توليده</h2>
+
+<p>تعريف المتغير كنوع <code>CLOB</code> يختار النسخة الخاصة بالمرفقات النصية. ملف CSV الصغير لا يحتاج ملفًا مرفوعًا أو جدول تطبيق أو Template أو إدارة Temporary LOB يدويًا. نستخدم <code>l_mail_id</code> نفسه لربط المرفق بالرسالة. راجع <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/SEND-Function-Signature-1.html">دالة SEND</a> و<a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/ADD_ATTACHMENT-Procedure-Signature-2.html">نسخة ADD_ATTACHMENT للنصوص</a>.</p>
+
+<pre><code>set serveroutput on
+declare
+  l_mail_id number;
+  l_csv clob := 'item_id,qty' || chr(13) || chr(10)
+             || '101,2' || chr(13) || chr(10)
+             || '102,3' || chr(13) || chr(10);
+begin
+  apex_util.set_workspace(p_workspace =&gt; 'MAIL_LAB');
+  l_mail_id := apex_mail.send(
+    p_to   =&gt; 'recipient@example.com',
+    p_from =&gt; 'sender@example.com',
+    p_subj =&gt; 'Attachment lab: two items',
+    p_body =&gt; 'The attached CSV contains two synthetic items.');
+  apex_mail.add_attachment(
+    p_mail_id    =&gt; l_mail_id,
+    p_attachment =&gt; l_csv,
+    p_filename   =&gt; 'items.csv',
+    p_mime_type  =&gt; 'text/csv');
+  commit;
+  dbms_output.put_line('QUEUED_MAIL_ID=' || l_mail_id);
+end;
+/
+</code></pre>
+
+<p>الـCommit هنا يأتي <strong>بعد</strong> تجهيز الرسالة وإضافة المرفق. هو جزء من تجربة مستقلة مخصصة للبريد؛ وضعه داخل Package أعمال مشتركة قد يثبت أيضًا تغييرات أخرى تخص المستدعي. عند نجاح التشغيل نتوقع ظهور <code>QUEUED_MAIL_ID=</code> ثم رقم الرسالة الناتج، وقيمته الفعلية تختلف حسب البيئة.</p>
+
+<h2>تحقق من ثلاث نتائج مختلفة</h2>
+
+<p>أولًا، افحص الرسالة في Mail Queue أو Mail Log بسياق الـWorkspace أو الإدارة الصحيح. ابحث عن عنوان التجربة والمستلم، واحتفظ بالرقم الناتج لربط الأدلة. قد تكون مهمة الإرسال الخلفية عالجتها بالفعل؛ غيابها من الطابور وحده لا يعني الفشل. يثبت APEX المهمة الخلفية <code>ORACLE_APEX_MAIL_QUEUE</code>؛ راجع <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/APEX_MAIL.html">APEX_MAIL</a>.</p>
+
+<p>ثانيًا، افحص التسليم إلى SMTP بصورة مستقلة. يسجل <code>APEX_MAIL_LOG</code> الرسائل التي تم تقديمها بنجاح. هذا دليل على تقديمها إلى البوابة، وليس إثباتًا أن شخصًا استلمها أو قرأها. إذا كان ذلك معتمدًا في بيئة التجربة المعزولة، يمكن لمسؤول البريد طلب معالجة الطابور بهذا البلوك المستقل في SQLcl:</p>
+
+<pre><code>begin
+  apex_mail.push_queue;
+end;
+/
+</code></pre>
+
+<p>تعالج <code>PUSH_QUEUE</code> البريد المنتظر، <strong>ولا تقتصر على رقم رسالة المثال</strong>. وسيطا اسم الخادم والمنفذ القديمان لا يحددان البوابة؛ إعدادات الـInstance هي المرجع. لذلك لا تجعل الاستدعاء ضمانًا لوصول البريد بعد كل ضغطة زر. راجع <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/PUSH_QUEUE-Procedure.html">توثيق PUSH_QUEUE</a>.</p>
+
+<p>ثالثًا، راجع صندوق الاستقبال الذي تتحكم فيه، بما يشمل الرسائل غير المرغوبة، وافتح <code>items.csv</code>. محتواه المنطقي المتوقع:</p>
+
+<pre><code>item_id,qty
+101,2
+102,3
+</code></pre>
+
+<p>يجب أن يحتوي عنوان أعمدة واحدًا وصفّي بيانات، بالمعرفين 101 و102، ومجموع كميات يساوي 5. يستخدم المثال نهاية سطر CRLF بعد كل صف، بما فيه الأخير. قارن المحتوى المستلم، وليس اسم الملف فقط. هذا يفحص العينة الصغيرة المكونة من ASCII؛ ولا يثبت سلوك الترميز لكل مجموعة حروف أو برنامج بريد.</p>
+
+<h2>أخطاء تستحق الاختبار قبل التسليم</h2>
+
+<ul>
+<li><strong>تمرير ملف ثنائي كنص:</strong> استخدم متغير <code>BLOB</code> لبايتات PDF والصور و<a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/ADD_ATTACHMENT-Procedure-Signature-1.html">نسخة المرفقات الثنائية</a>. تغيير MIME Type وحده لا يحول CSV إلى ملف Excel أصلي. إذا قرأت ملفًا موجودًا، حدد الملف المقصود بدقة وافحص صلاحية الوصول قبل تجهيز الرسالة. لا تسمح بأن يصبح عدم رجوع صفوف من حلقة المرفقات معناه إرسال رسالة بلا مستند مطلوب.</li>
+<li><strong>تحول جسم الرسالة إلى سطر طويل:</strong> تفرض ملاحظات SEND حد 1,000 حرف للسطر. أضف فواصل مناسبة في النص وHTML؛ جسم رسالة المثال قصير عمدًا. وإذا استخدمت <code>p_body</code> و<code>p_body_html</code> معًا، اجعل نوعيهما متوافقين. راجع <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/SEND-Function-Signature-1.html">ملاحظات SEND</a>.</li>
+<li><strong>نجاح اختبار الاتصال مع غياب الرسالة:</strong> إجراء المسؤول <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/aeapi/VALIDATE_EMAIL_CONFIG-Procedure.html">VALIDATE<em>EMAIL</em>CONFIG</a> يفحص الاتصال ويرفع أخطاء مرتبطة بالإعدادات؛ لا يفحص CSV أو صلاحية المستلم أو مكان وصول البريد. اختبر كل نقطة بصورة مستقلة.</li>
+<li><strong>إعادة المحاولة بعد Timeout:</strong> استدعاء <code>SEND</code> مرة أخرى ينشئ رسالة أخرى. احتفظ بنتيجة المحاولة الأولى وافحصها قبل إعادة الإرسال. في إشعارات الأعمال، صمم سجل Notification أو Outbox منفصلًا، مربوطًا بحدث العمل والمستلم، وحدد قواعد إعادة المحاولة ومنع التكرار. المثال لا يطبق ضمان التوصيل مرة واحدة فقط.</li>
+</ul>
+
+<p>الاستخدام الفعلي يحتاج أيضًا صلاحيات للمستلمين، وسياسة لحجم المرفقات، ومراقبة تشغيلية، وإعادة محاولات منضبطة. ابدأ بالعينة الصغيرة وافحص حدود كل مرحلة، ثم استبدلها بمصدر مستندات مسموح. رقم الرسالة هو بداية سلسلة التحقق.</p>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/apex-mail-attachments-queue-a-complete-message-then-verify-delivery" target="_blank" rel="noopener noreferrer">APEX Mail Attachments: Queue a Complete Message, Then Verify Delivery</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7459482488831365120/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>
