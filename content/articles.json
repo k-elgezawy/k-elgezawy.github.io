@@ -816,5 +816,20 @@
     "minutes": 8,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 58,
+    "slug": "one-request-two-workflow-instances-in-oracle-apex",
+    "title": "One Request, Two Workflow Instances in Oracle APEX",
+    "titleAr": "طلب واحد ونسختان من سير العمل في Oracle APEX",
+    "canonical": "https://karimelgezawy.hashnode.dev/one-request-two-workflow-instances-in-oracle-apex",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7459376690423574528/",
+    "category": "development",
+    "cover": "assets/covers/workflow-2026-12-26.png",
+    "excerpt": "طلب واحد ونسختان من سير العمل في Oracle APEX",
+    "excerptEn": "Trace overlapping approval attempts with ROW_NUMBER and count them before filtering.",
+    "minutes": 3,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
