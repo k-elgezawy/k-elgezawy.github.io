@@ -831,5 +831,20 @@
     "minutes": 3,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 59,
+    "slug": "one-quantity-rule-for-apex-forms-and-imports",
+    "title": "One Quantity Rule for APEX Forms and Imports",
+    "titleAr": "قاعدة واحدة للكميات في نماذج APEX والاستيراد",
+    "canonical": "https://karimelgezawy.hashnode.dev/one-quantity-rule-for-apex-forms-and-imports",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7486276513961553920/",
+    "category": "development",
+    "cover": "assets/covers/quantity-2026-12-29.png",
+    "excerpt": "اختبر ست حالات حدودية في حزمة PL/SQL واحدة للتحقق من الكمية في النموذج وعند استيراد الملفات.",
+    "excerptEn": "Test one PL/SQL quantity rule against six boundary cases before connecting an APEX form and a spreadsheet import.",
+    "minutes": 4,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
