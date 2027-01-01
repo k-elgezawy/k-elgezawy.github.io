@@ -1,0 +1,69 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟ | كريم الجيزاوي" data-title-en="Lazy Loading in Oracle APEX: Which Branch Did the Report Receive? | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟ | كريم الجيزاوي</title><meta name="description" content="كيف تفحص قيمة الفرع التي وصلت إلى التقرير وتقيس زمن ظهور الإجمالي الصحيح؟"><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟ | كريم الجيزاوي"><meta property="og:description" content="كيف تفحص قيمة الفرع التي وصلت إلى التقرير وتقيس زمن ظهور الإجمالي الصحيح؟"><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/lazy-2027-01-01.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/lazy-loading-in-oracle-apex-which-branch-did-the-report-receive"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/lazy-loading-in-oracle-apex-which-branch-did-the-report-receive"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Lazy Loading in Oracle APEX: Which Branch Did the Report Receive?", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/lazy-loading-in-oracle-apex-which-branch-did-the-report-receive", "image": "https://k-elgezawy.github.io/assets/covers/lazy-2027-01-01.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟" data-en="Lazy Loading in Oracle APEX: Which Branch Did the Report Receive?">التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="4 دقائق قراءة" data-en="4 min read">4 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/lazy-2027-01-01.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/lazy-loading-in-oracle-apex-which-branch-did-the-report-receive" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>A dashboard opens quickly. The branch selector says Alexandria, but the sales total still belongs to Cairo. Two different tests would catch this. When did the report become useful, and which filter did the server actually receive?</p>
+
+<h2>Build a report that shows its input</h2>
+
+<p>On a blank Oracle APEX 24.2 page 10, create a Select List named P10_BRANCH. Use static LOV STATIC:Cairo;CAI,Alexandria;ALX, disable the null option and set the static default to CAI. Start with cleared page cache. Create a Classic Report called Sales with this SQL source. It needs no tables.</p>
+
+<pre><code>with orders (id, branch, amount) as (
+  select 1, 'CAI', 120 from dual union all
+  select 2, 'CAI',  80 from dual union all
+  select 3, 'ALX', 150 from dual
+)
+select :P10_BRANCH as requested_branch,
+       count(*) as order_count,
+       nvl(sum(amount), 0) as total_amount
+from orders
+where branch = :P10_BRANCH
+</code></pre>
+
+<p>Set Page Items to Submit on Sales to P10<em>BRANCH without a colon. Add a Change dynamic action on P10</em>BRANCH with a Refresh true action targeting Sales. Turn off Fire on Initialization for that action. Enable Lazy Loading under the report attributes. Oracle introduced lazy loading for Classic and Interactive Reports in 21.1. On older releases use the normal initial render and test the refresh separately.</p>
+
+<h2>Check the number before the stopwatch</h2>
+
+<p>Expect CAI, 2, 200 on first load. Select Alexandria and expect ALX, 1, 150. Switch back and expect the original row. COUNT(*) without GROUP BY keeps one diagnostic row even when nothing matches. NVL makes the empty total zero. A blank requested branch with two zeros points to missing input, while ALX with two zeros would warrant checking the data or predicate.</p>
+
+<p>In a sandbox, remove P10_BRANCH from Page Items to Submit and repeat the switch. The server may see an earlier value or null depending on session state. Compare the returned branch with the selection, then restore the setting. A browser selection alone cannot authorize access to a branch. Enforce permissions on the server.</p>
+
+<h2>Measure two finish lines</h2>
+
+<p>In the browser Network panel, compare reloads with lazy loading off and on using the same branch and cache conditions. Record when the selector becomes usable and when the correct total appears. Inspect Fetch/XHR for the report request and check for a second refresh triggered by page initialization. A network response can finish before the rows are painted.</p>
+
+<p>Lazy loading moves work past page rendering or until a containing tab becomes active. It does not make the aggregation cheaper. If the total drives the first decision, keep it visible early and defer detail instead. If the user edits several filters together, replace the Change action with one Apply button that refreshes Sales after all selections. This three-row example checks correctness and request timing, not production speed.</p>
+
+<p><a href="https://blogs.oracle.com/apex/announcing-oracle-apex-211">Oracle APEX 21.1</a> · <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/editing-page-items.html">Oracle APEX 24.2</a> · <a href="https://www.linkedin.com/feed/update/urn:li:activity:7407298597869793280/">LinkedIn</a></p>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><h2>التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟</h2>
+
+<p>تفتح لوحة المتابعة بسرعة وتختار الإسكندرية، لكن إجمالي المبيعات ما زال يخص القاهرة. لاكتشاف المشكلة اسأل سؤالين. متى أصبح التقرير مفيدًا؟ وأي فرع وصل فعلًا إلى الخادم؟</p>
+
+<h2>أنشئ تقريرًا يعرض القيمة التي استلمها</h2>
+
+<p>في صفحة فارغة رقم 10 على Oracle APEX 24.2 أنشئ قائمة Select List باسم P10_BRANCH. استخدم قائمة القيم الثابتة STATIC:Cairo;CAI,Alexandria;ALX وعطّل الخيار الفارغ واجعل القيمة الافتراضية الثابتة CAI. ابدأ بعد مسح ذاكرة الصفحة المؤقتة. أنشئ تقرير Classic Report باسم Sales واستخدم الاستعلام التالي كمصدر له. لن تحتاج إلى إنشاء جداول.</p>
+
+<pre><code>with orders (id, branch, amount) as (
+  select 1, 'CAI', 120 from dual union all
+  select 2, 'CAI',  80 from dual union all
+  select 3, 'ALX', 150 from dual
+)
+select :P10_BRANCH as requested_branch,
+       count(*) as order_count,
+       nvl(sum(amount), 0) as total_amount
+from orders
+where branch = :P10_BRANCH
+</code></pre>
+
+<p>ضع P10<em>BRANCH من دون نقطتين في خاصية Page Items to Submit للتقرير. أضف إجراءً ديناميكيًا عند تغيير P10</em>BRANCH بحدث Change، واجعل الإجراء عند تحقق الشرط Refresh للتقرير Sales. عطّل Fire on Initialization لهذا الإجراء وفعّل Lazy Loading في خصائص التقرير. أضافت Oracle التحميل المؤجل للتقارير التقليدية والتفاعلية في الإصدار 21.1. في الإصدارات الأقدم استخدم العرض الأولي العادي واختبر التحديث بصورة مستقلة.</p>
+
+<h2>راجع الرقم قبل قياس الزمن</h2>
+
+<p>المتوقع عند الفتح هو CAI, 2, 200. اختر الإسكندرية فتوقّع ALX, 1, 150. ارجع إلى القاهرة فتظهر القيم الأولى. استخدام COUNT(*) بدون GROUP BY يُبقي صفًا للتشخيص حتى في غياب الطلبات المطابقة، وتحول NVL المجموع الفارغ إلى صفر. لو ظهر الفرع فارغًا مع صفرين فراجع إرسال القيمة. أما ظهور ALX مع صفرين فيستدعي مراجعة البيانات أو شرط التصفية.</p>
+
+<p>في بيئة تجريبية احذف اسم العنصر مؤقتًا من Page Items to Submit وكرر التغيير. قد يستقبل الخادم القيمة السابقة أو قيمة فارغة بحسب حالة الجلسة. قارن الفرع المعروض باختيارك ثم أعد الإعداد. اختيار الفرع في المتصفح لا يمنح المستخدم صلاحية الاطلاع على بياناته. طبّق الصلاحيات على الخادم.</p>
+
+<h2>قِس زمنين مختلفين</h2>
+
+<p>من لوحة Network في المتصفح قارن إعادة فتح الصفحة قبل تفعيل التحميل المؤجل وبعده، مع تثبيت الفرع وظروف التخزين المؤقت. سجّل وقت إتاحة القائمة للاستخدام ووقت ظهور الإجمالي الصحيح. راجع طلب التقرير في Fetch/XHR وتحقق إن كان تشغيل إجراء عند تهيئة الصفحة قد تسبب في تحديث إضافي. قد تصل الاستجابة قبل رسم الصفوف على الشاشة.</p>
+
+<p>يؤجّل التحميل تنفيذ العمل إلى ما بعد عرض الصفحة أو تنشيط التبويب الذي يحتوي التقرير. تظل تكلفة التجميع نفسها إذا لم يتغير التنفيذ. لو كان الإجمالي أساس أول قرار للمستخدم فاعرضه مبكرًا وأجّل التفاصيل. ولو كان يغيّر عدة فلاتر معًا، استبدل إجراء التغيير بزر تطبيق يحدّث Sales مرة واحدة بعد اكتمال الاختيارات. المثال بثلاثة صفوف لفحص صحة النتيجة وتوقيت الطلبات ولا يقيس سرعة بيئة الإنتاج.</p>
+
+<p><a href="https://blogs.oracle.com/apex/announcing-oracle-apex-211">Oracle APEX 21.1</a> · <a href="https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/editing-page-items.html">Oracle APEX 24.2</a> · <a href="https://www.linkedin.com/feed/update/urn:li:activity:7407298597869793280/">LinkedIn</a></p>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/lazy-loading-in-oracle-apex-which-branch-did-the-report-receive" target="_blank" rel="noopener noreferrer">Lazy Loading in Oracle APEX: Which Branch Did the Report Receive?</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7407298597869793280/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>

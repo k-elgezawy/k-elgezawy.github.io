@@ -846,5 +846,20 @@
     "minutes": 4,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 60,
+    "slug": "lazy-loading-in-oracle-apex-which-branch-did-the-report-receive",
+    "title": "Lazy Loading in Oracle APEX: Which Branch Did the Report Receive?",
+    "titleAr": "التحميل المؤجل في Oracle APEX وهل يطابق الإجمالي الفرع المختار؟",
+    "canonical": "https://karimelgezawy.hashnode.dev/lazy-loading-in-oracle-apex-which-branch-did-the-report-receive",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7407298597869793280/",
+    "category": "development",
+    "cover": "assets/covers/lazy-2027-01-01.png",
+    "excerpt": "كيف تفحص قيمة الفرع التي وصلت إلى التقرير وتقيس زمن ظهور الإجمالي الصحيح؟",
+    "excerptEn": "Check the branch value behind a sales total and measure when the report becomes useful.",
+    "minutes": 4,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
