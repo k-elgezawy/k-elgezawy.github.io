@@ -1,0 +1,93 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark" data-title-ar="التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX | كريم الجيزاوي" data-title-en="Should an APEX Inline Editor Accept 12.500? | Karim El-Gezawy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX | كريم الجيزاوي</title><meta name="description" content="متى يختلف قبول 12.50 عن 12.500؟ اختبر ست حالات قبل حفظ السعر."><meta name="theme-color" content="#0c1518"><meta property="og:type" content="article"><meta property="og:title" content="التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX | كريم الجيزاوي"><meta property="og:description" content="متى يختلف قبول 12.50 عن 12.500؟ اختبر ست حالات قبل حفظ السعر."><meta property="og:image" content="https://k-elgezawy.github.io/assets/covers/price-2027-01-02.png"><meta property="og:url" content="https://karimelgezawy.hashnode.dev/should-an-apex-inline-editor-accept-12-500"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://karimelgezawy.hashnode.dev/should-an-apex-inline-editor-accept-12-500"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Should an APEX Inline Editor Accept 12.500?", "author": {"@type": "Person", "name": "Karim El-Gezawy", "url": "https://k-elgezawy.github.io"}, "inLanguage": ["en", "ar"], "mainEntityOfPage": "https://karimelgezawy.hashnode.dev/should-an-apex-inline-editor-accept-12-500", "image": "https://k-elgezawy.github.io/assets/covers/price-2027-01-02.png"}</script></head><body><a class="skip" href="#main"><span class="" data-ar="انتقل للمحتوى" data-en="Skip to content">انتقل للمحتوى</span></a><header class="site-header"><div class="container header-inner"><a class="brand" href="../../index.html" aria-label="Karim El-Gezawy"><span class="brand-mark" aria-hidden="true">KE</span><span><span class="" data-ar="كريم الجيزاوي" data-en="Karim El-Gezawy">كريم الجيزاوي</span><small>ORACLE APEX DEVELOPER</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="../../index.html#projects"><span class="" data-ar="المشروعات" data-en="Projects">المشروعات</span></a><a href="../../index.html#experience"><span class="" data-ar="الخبرة" data-en="Experience">الخبرة</span></a><a href="../../index.html#certification"><span class="" data-ar="الشهادة" data-en="Certification">الشهادة</span></a><a href="../../index.html#articles"><span class="" data-ar="المقالات" data-en="Articles">المقالات</span></a><a href="../../index.html#contact"><span class="" data-ar="تواصل" data-en="Contact">تواصل</span></a></nav><div class="header-actions"><button id="language-toggle" class="lang-btn" type="button" aria-label="Switch to English">English</button><button id="theme-toggle" class="icon-btn" type="button" aria-label="تبديل المظهر / Toggle theme" aria-pressed="false">☀</button></div></div></header><main id="main" class="container"><div class="article-header"><a class="breadcrumb" href="../"><span class="" data-ar="المكتبة التقنية ←" data-en="← Technical articles">المكتبة التقنية ←</span></a><h1 class="" data-ar="التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX" data-en="Should an APEX Inline Editor Accept 12.500?">التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX</h1><div class="article-meta"><span><span class="" data-ar="بقلم كريم الجيزاوي" data-en="By Karim El-Gezawy">بقلم كريم الجيزاوي</span></span><span>EN / العربية</span><span><span class="" data-ar="4 دقائق قراءة" data-en="4 min read">4 دقائق قراءة</span></span></div></div><img class="article-cover" src="../../assets/covers/price-2027-01-02.png" alt="" width="1200" height="630"><div class="article-layout"><nav class="article-toolbar" aria-label="Article versions"><a href="#english" lang="en">English version</a><a href="#arabic" lang="ar">النسخة العربية</a><a class="" href="https://karimelgezawy.hashnode.dev/should-an-apex-inline-editor-accept-12-500" target="_blank" rel="noopener noreferrer"><span class="" data-ar="المصدر على Hashnode ↗" data-en="Original on Hashnode ↗">المصدر على Hashnode ↗</span></a></nav><section id="english" class="article-body" lang="en" dir="ltr"><h2 class="article-language-heading">English version</h2><p>Someone edits a price inside an Oracle APEX Interactive Report and presses Save. The request carries 12.500. Should the callback accept it? That depends on whether the rule concerns the value or the characters the user entered. A numeric comparison cannot distinguish 12.500 from 12.50.</p>
+
+<h2>Decide what crosses the network</h2>
+
+<p>For this example the callback accepts one to six ASCII digits and optionally a dot followed by one or two digits. Zero is valid. Signs, spaces, grouping and a third fractional digit are outside the contract. Keep the original text if the number of typed digits matters. Converting to a JavaScript number before sending can erase trailing zeros.</p>
+
+<p>Run this read-only query in SQL Workshop under SQL Commands on Oracle Database 19c. Each row stands in for one incoming amount. No application tables are required.</p>
+
+<pre><code>with samples (id, txt) as (
+  select 1, '12.50' from dual union all
+  select 2, '12,50' from dual union all
+  select 3, '12.505' from dual union all
+  select 4, '0' from dual union all
+  select 5, '12.500' from dual union all
+  select 6, cast(null as varchar2(20)) from dual
+), parsed as (
+  select id, txt,
+    case when regexp_like(txt,
+      '^[0123456789]{1,6}([.][0123456789]{1,2})?$', 'c')
+    then to_number(txt default null on conversion error,
+      '999999D99', 'NLS_NUMERIC_CHARACTERS=''.,''')
+    end as amount
+  from samples
+)
+select id, txt, amount,
+  case when txt is null then 'MISSING'
+       when amount is null then 'INVALID'
+       else 'OK' end as verdict
+from parsed
+order by id
+</code></pre>
+
+<h2>Read the rejected rows</h2>
+
+<p>Expect rows 1 and 4 to return OK with numeric values 12.5 and 0. Your client may display a decimal comma or omit trailing zeros. Rows 2, 3 and 5 should return INVALID. Row 6 should return MISSING. Change the fifth sample to 12.5 and expect it to pass. That single change demonstrates why checking the original spelling matters.</p>
+
+<p>The pattern describes the accepted text. D in the format model uses the decimal character specified in the third argument. That choice keeps conversion independent of the session decimal separator. DEFAULT NULL ON CONVERSION ERROR handles conversion failures only. Substituting zero would turn a failure into a permitted price.</p>
+
+<h2>Connect the check to Save</h2>
+
+<p>In an APEX Ajax callback receiving x01, replace the sample rows with a single SELECT 1, apex<em>application.g</em>x01 FROM dual inside the first CTE. Read the verdict and amount into PL/SQL variables before any update. Return a field error for MISSING or INVALID. For OK, still verify row ownership and version before writing. The query intentionally performs no save.</p>
+
+<p>For a localized editor, define how the client converts local notation into the agreed request format. Blindly replacing commas can turn a grouping mark into a decimal point. If only numeric precision matters, accept equivalent spellings and check the unrounded number instead. On pre-12.2 databases the DEFAULT clause is unavailable. Handle conversion exceptions explicitly in PL/SQL.</p>
+
+<p><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/TO_NUMBER.html">TO_NUMBER</a> · <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Pattern-matching-Conditions.html">REGEXP_LIKE</a> · <a href="https://www.linkedin.com/feed/update/urn:li:activity:7470361980529332224/">LinkedIn</a></p>
+</section><section id="arabic" class="article-body" lang="ar" dir="rtl"><h2 class="article-language-heading">النسخة العربية</h2><h2>التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX</h2>
+
+<p>عدّل مستخدم سعرًا داخل تقرير تفاعلي وضغط حفظ. وصلت إلى الخادم القيمة 12.500. هل تقبلها؟ الإجابة تعتمد على ما إذا كان الشرط يتعلق بالقيمة أم بعدد الخانات التي كتبها المستخدم. بعد التحويل إلى رقم لن تستطيع التمييز بين 12.500 و12.50.</p>
+
+<h2>حدّد صيغة المبلغ المرسل</h2>
+
+<p>في هذا المثال يقبل الخادم من خانة إلى ست خانات بالأرقام من 0 إلى 9، ويمكن إضافة نقطة بعدها خانة أو خانتان. الصفر مقبول. نرفض الإشارات والمسافات وفواصل الآلاف والخانة العشرية الثالثة. احتفظ بالنص الأصلي إذا كان عدد الخانات المكتوبة مهمًا. تحويل النص إلى رقم في JavaScript قبل الإرسال قد يحذف الأصفار الأخيرة.</p>
+
+<p>شغّل الاستعلام التالي للقراءة فقط في SQL Commands داخل SQL Workshop على Oracle Database 19c. كل صف يمثل مبلغًا واردًا ولا تحتاج إلى جداول تطبيق.</p>
+
+<pre><code>with samples (id, txt) as (
+  select 1, '12.50' from dual union all
+  select 2, '12,50' from dual union all
+  select 3, '12.505' from dual union all
+  select 4, '0' from dual union all
+  select 5, '12.500' from dual union all
+  select 6, cast(null as varchar2(20)) from dual
+), parsed as (
+  select id, txt,
+    case when regexp_like(txt,
+      '^[0123456789]{1,6}([.][0123456789]{1,2})?$', 'c')
+    then to_number(txt default null on conversion error,
+      '999999D99', 'NLS_NUMERIC_CHARACTERS=''.,''')
+    end as amount
+  from samples
+)
+select id, txt, amount,
+  case when txt is null then 'MISSING'
+       when amount is null then 'INVALID'
+       else 'OK' end as verdict
+from parsed
+order by id
+</code></pre>
+
+<h2>افهم أسباب الرفض</h2>
+
+<p>المتوقع أن يعرض الصفان 1 و4 الحالة OK بالقيمتين 12.5 وصفر. قد تعرض الأداة فاصلة عشرية مختلفة أو تحذف الأصفار الأخيرة. الصفوف 2 و3 و5 متوقع أن تعرض INVALID، والصف 6 يعرض MISSING. غيّر العينة الخامسة إلى 12.5 فتوقّع قبولها. القيمة العددية لم تتغير، لكن شكل النص اختلف.</p>
+
+<p>يحدّد النمط شكل النص المقبول. يستخدم الحرف D في نموذج التحويل العلامة العشرية المحددة في المعامل الثالث، فيستقل التحويل عن إعداد الجلسة. تعالج عبارة DEFAULT NULL ON CONVERSION ERROR أخطاء التحويل فقط. استخدام الصفر بدلًا من NULL سيحوّل فشل التحويل إلى سعر مسموح به.</p>
+
+<h2>اربط الفحص بزر الحفظ</h2>
+
+<p>في عملية Ajax Callback تستقبل المبلغ في x01، استبدل صفوف العينات داخل الجزء الأول من WITH باستعلام واحد هو SELECT 1, apex<em>application.g</em>x01 FROM dual. اقرأ الحالة والمبلغ في متغيرين داخل PL/SQL قبل التحديث. أظهر خطأ عند الحقل إذا كانت النتيجة MISSING أو INVALID. عند الحصول على OK تحقّق أيضًا من صلاحية المستخدم على الصف ومن رقم نسخته قبل الكتابة. الاستعلام نفسه لا يحفظ أي بيانات.</p>
+
+<p>إذا كانت واجهة الإدخال تدعم تنسيقات محلية، حدّد كيف تحوّل الصيغة المحلية إلى صيغة الطلب المتفق عليها. استبدال كل فاصلة بنقطة قد يحوّل فاصل الآلاف إلى علامة عشرية. إذا كان المطلوب دقة القيمة فقط، اقبل الصيغ المتكافئة وافحص الرقم قبل التقريب. في الإصدارات السابقة لـ 12.2 لا تتوفر عبارة DEFAULT المستخدمة هنا، لذلك عالج استثناءات التحويل صراحة في PL/SQL.</p>
+
+<p><a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/TO_NUMBER.html">TO_NUMBER</a> · <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Pattern-matching-Conditions.html">REGEXP_LIKE</a> · <a href="https://www.linkedin.com/feed/update/urn:li:activity:7470361980529332224/">LinkedIn</a></p>
+</section><aside class="article-source"><p class="" data-ar="نُشر هذا المقال أيضًا على Hashnode." data-en="This article is also published on Hashnode.">نُشر هذا المقال أيضًا على Hashnode.</p><a class="" href="https://karimelgezawy.hashnode.dev/should-an-apex-inline-editor-accept-12-500" target="_blank" rel="noopener noreferrer">Should an APEX Inline Editor Accept 12.500?</a><p><a class="" href="https://www.linkedin.com/feed/update/urn:li:activity:7470361980529332224/" target="_blank" rel="noopener noreferrer"><span class="" data-ar="رابط المصدر أو البوست الأصلي" data-en="Source / original post">رابط المصدر أو البوست الأصلي</span></a></p></aside></div></main><footer class="site-footer"><div class="container footer-inner"><p>© 2026 <span class="" data-ar="كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى." data-en="Karim El-Gezawy. Knowledge shared. Solutions built.">كريم الجيزاوي. معرفة تُشارك، وحلول تُبنى.</span></p><p><span class="" data-ar="موقع مستقل مستضاف على GitHub Pages" data-en="Independent portfolio · GitHub Pages">موقع مستقل مستضاف على GitHub Pages</span> · <a class="back-top" href="#main"><span class="" data-ar="للأعلى ↑" data-en="Back to top ↑">للأعلى ↑</span></a></p></div></footer></body></html>

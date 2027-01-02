@@ -861,5 +861,20 @@
     "minutes": 4,
     "aiCover": true,
     "hideGenerationNote": true
+  },
+  {
+    "id": 61,
+    "slug": "should-an-apex-inline-editor-accept-12-500",
+    "title": "Should an APEX Inline Editor Accept 12.500?",
+    "titleAr": "التحقق من المبلغ قبل حفظه داخل تقرير Oracle APEX",
+    "canonical": "https://karimelgezawy.hashnode.dev/should-an-apex-inline-editor-accept-12-500",
+    "source": "https://www.linkedin.com/feed/update/urn:li:activity:7470361980529332224/",
+    "category": "development",
+    "cover": "assets/covers/price-2027-01-02.png",
+    "excerpt": "متى يختلف قبول 12.50 عن 12.500؟ اختبر ست حالات قبل حفظ السعر.",
+    "excerptEn": "Test six incoming prices and distinguish typed decimal places from numeric value.",
+    "minutes": 4,
+    "aiCover": true,
+    "hideGenerationNote": true
   }
 ]
